@@ -1,5 +1,6 @@
 // SIETE.ZERO — Worker del panel (se instala en "sietecero-mensajes")
-// Versión 2 · Etapa 1: cuentas de fotógrafos, subida de fotos a R2, espacio, y los mensajes de Contacto.
+// Versión 3 · Etapa 2: publicar galerías en el sitio, retirar/reponer, ocultar fotos sueltas, precios y WhatsApp.
+// (Etapa 1: cuentas de fotógrafos, subida de fotos a R2, espacio, y los mensajes de Contacto.)
 //
 // Conexiones (Cloudflare → Worker → Settings):
 //   MENSAJES    KV namespace     mensajes del formulario de Contacto (ya conectado)
@@ -23,6 +24,11 @@ const MOTIVOS = ['Cotización', 'Galería o fotos', 'Colaboración', 'Otro'];
 const CATEGORIAS = ['Deportes', 'Social', 'Cultural', 'Comercial', 'Portafolio', 'Otro'];
 const MAX_FOTOS = 400, MAX_BYTES_FOTO = 6e6, DIAS_SESION = 30;
 const ITER = 10000;
+const FRENO_PUBLICO_MIN = 150, CACHE_PUBLICO_S = 60; // páginas públicas: por IP y por minuto; segundos de caché
+const TIENDA_INICIAL = { whatsapp: '', aviso: '', productos: [
+  { id: 'hd', n: 'Descarga HD', p: 60, print: false }, { id: 'p10', n: 'Impresión 10×15 cm', p: 35, print: true },
+  { id: 'p13', n: 'Impresión 13×18 cm', p: 50, print: true }, { id: 'p20', n: 'Impresión 20×25 cm', p: 90, print: true },
+  { id: 'p30', n: 'Impresión 30×40 cm', p: 180, print: true }] };
 const FRENO_FOTOS_MIN = 400, FRENO_ACCESO_MIN = 8, FRENO_MENSAJES_MIN = 3; // por IP y por minuto // cifrado de contraseñas (ajustado al límite de tiempo del plan gratuito)
 
 // ---------- utilidades ----------
@@ -112,8 +118,12 @@ async function init(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS fotos (galeria TEXT NOT NULL, n INTEGER NOT NULL, bytes_f INTEGER NOT NULL DEFAULT 0, bytes_t INTEGER NOT NULL DEFAULT 0, ancho INTEGER, alto INTEGER, nombre TEXT, v TEXT, PRIMARY KEY (galeria, n))`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS uso (mes TEXT NOT NULL, tipo TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (mes, tipo))`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS registro (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT, quien TEXT, accion TEXT, detalle TEXT)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS config (clave TEXT PRIMARY KEY, valor TEXT)`),
     env.DB.prepare(`INSERT OR IGNORE INTO fotografos (slug, nombre, rol, activo, creado) VALUES (?, ?, 'admin', 1, ?)`).bind(adminUsuario(env), adminNombre(env), ahora()),
   ]);
+  // Etapa 2: columna para ocultar fotos sueltas (se agrega una sola vez)
+  const col = await env.DB.prepare(`SELECT COUNT(*) AS n FROM pragma_table_info('fotos') WHERE name = 'oculta'`).first();
+  if (!col || !col.n) { try { await env.DB.prepare('ALTER TABLE fotos ADD COLUMN oculta INTEGER NOT NULL DEFAULT 0').run(); } catch (e) {} }
   listo = true;
 }
 const anotar = (env, quien, accion, detalle = '') =>
@@ -184,6 +194,44 @@ function datosGaleria(b, parcial) {
   return d;
 }
 
+// ---------- precios y contacto (los edita el administrador; se aplican a todas las galerías) ----------
+async function leerTienda(env) {
+  const r = await env.DB.prepare("SELECT valor FROM config WHERE clave = 'tienda'").first();
+  try { return r ? { ...TIENDA_INICIAL, ...JSON.parse(r.valor) } : TIENDA_INICIAL; } catch (e) { return TIENDA_INICIAL; }
+}
+function limpiarTienda(b) {
+  const wa = String(b.whatsapp || '').replace(/\D/g, '');
+  const whatsapp = wa.length === 10 ? '52' + wa : wa.length >= 11 && wa.length <= 15 ? wa : '';
+  const productos = (Array.isArray(b.productos) ? b.productos : []).slice(0, 12).map((x, i) => ({
+    id: slug(x.id || x.n).slice(0, 20) || 'p' + i, n: limpiar(x.n, 60), p: Math.max(0, Math.min(100000, Math.round(Number(x.p) || 0))), print: !!x.print,
+  })).filter(x => x.n);
+  const ids = new Set(); productos.forEach(x => { while (ids.has(x.id)) x.id += '-2'; ids.add(x.id); });
+  return { whatsapp, aviso: limpiar(b.aviso, 300), productos };
+}
+
+// ---------- publicar ----------
+function sumarMeses(fechaISO, m) { const d = new Date(fechaISO); d.setUTCMonth(d.getUTCMonth() + m); return d.toISOString(); }
+// Borra del caché las respuestas públicas para que el cambio se vea pronto (el caché además dura solo 60 s)
+function purgar(ctx, url, id) {
+  if (typeof caches === 'undefined') return;
+  const c = caches.default, o = url.origin;
+  ctx.waitUntil(Promise.all([c.delete(new Request(o + '/publico/galerias')), id ? c.delete(new Request(o + '/publico/galeria/' + id)) : null]).catch(() => {}));
+}
+async function respuestaPublica(req, ctx, url, hacer) {
+  const H = { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff' };
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const llave = new Request(url.origin + url.pathname, { method: 'GET' });
+  if (cache) { const c = await cache.match(llave); if (c) return c; }
+  const [status, data] = await hacer();
+  const res = new Response(JSON.stringify(data), { status, headers: { ...H, 'Cache-Control': 'public, max-age=' + CACHE_PUBLICO_S } });
+  if (cache && (status === 200 || status === 404)) ctx.waitUntil(cache.put(llave, res.clone()));
+  return res;
+}
+const SQL_PUBLICAS = `SELECT g.id, g.titulo, g.fecha, g.lugar, g.participantes, g.categoria, g.descripcion, g.fotografo, f.nombre AS fotografo_nombre, g.permanente, g.publicada,
+  (SELECT COUNT(*) FROM fotos x WHERE x.galeria = g.id AND x.oculta = 0) AS fotos,
+  (SELECT x.n || '-' || COALESCE(x.v, '') FROM fotos x WHERE x.galeria = g.id AND x.oculta = 0 ORDER BY (x.n = g.portada) DESC, x.n LIMIT 1) AS portada
+  FROM galerias g LEFT JOIN fotografos f ON f.slug = g.fotografo WHERE g.estado = 'publicada'`;
+
 // ---------- mensajes de Contacto (sin cambios de comportamiento) ----------
 async function guardarMensaje(env, m) {
   await env.MENSAJES.put('m:' + m.id, JSON.stringify(m), { metadata: { estado: m.estado, fecha: m.fecha } });
@@ -248,6 +296,27 @@ export default {
       if (msg.nombre.length < 2 || msg.contacto.length < 5 || msg.mensaje.length < 5) return err(req, 400, 'Faltan datos: nombre, cómo contactarte y tu mensaje.');
       await guardarMensaje(env, msg); ctx.waitUntil(avisar(env, msg));
       return json(req, { ok: true });
+    }
+
+    // Galerías publicadas (público, solo lectura, con caché de 60 s y freno por IP)
+    if ((p === '/publico/galerias' || p.startsWith('/publico/galeria/')) && (M === 'GET' || M === 'HEAD')) {
+      if (!env.DB) return err(req, 500, 'Falta conectar la base de datos DB');
+      const gid = p === '/publico/galerias' ? null : p.slice('/publico/galeria/'.length);
+      if (gid !== null && !/^[a-z0-9-]{3,90}$/.test(gid)) return new Response('{"ok":false}', { status: 404, headers: { 'Access-Control-Allow-Origin': '*' } });
+      const cache = typeof caches !== 'undefined' ? caches.default : null;
+      if (cache) { const c = await cache.match(new Request(url.origin + p, { method: 'GET' })); if (c) return c; }
+      if (!(await permitido(env, req, 'publico', FRENO_PUBLICO_MIN))) return new Response('{"ok":false,"error":"Demasiadas solicitudes. Intenta en un minuto."}', { status: 429, headers: { 'Access-Control-Allow-Origin': '*', 'Retry-After': '60' } });
+      return respuestaPublica(req, ctx, url, async () => {
+        await init(env);
+        if (gid === null) {
+          const r = await env.DB.prepare(SQL_PUBLICAS + ' ORDER BY g.fecha DESC, g.publicada DESC LIMIT 1000').all();
+          return [200, { ok: true, galerias: r.results.filter(g => g.fotos > 0) }];
+        }
+        const g = await env.DB.prepare(SQL_PUBLICAS + ' AND g.id = ?').bind(gid).first();
+        if (!g || !g.fotos) return [404, { ok: false, error: 'Esta galería no está disponible.' }];
+        const f = await env.DB.prepare('SELECT n, v, ancho, alto FROM fotos WHERE galeria = ? AND oculta = 0 ORDER BY n').bind(gid).all();
+        return [200, { ok: true, galeria: g, fotos: f.results.map(x => [x.n, x.v || '', x.ancho || 0, x.alto || 0]), tienda: await leerTienda(env) }];
+      });
     }
 
     if (p === '/auth/login' && M === 'POST') {
@@ -357,6 +426,65 @@ export default {
       return json(req, { ok: true });
     }
 
+    // ---- Precios y contacto ----
+    if (p === '/config' && M === 'GET') return json(req, { ok: true, tienda: await leerTienda(env) });
+    if (p === '/config' && M === 'PUT') {
+      if (!esAdmin) return err(req, 403, 'Solo el administrador puede hacer esto.');
+      const t = limpiarTienda(await req.json().catch(() => ({})));
+      if (!t.productos.length) return err(req, 400, 'Deja al menos un producto con nombre.');
+      await env.DB.prepare("INSERT INTO config (clave, valor) VALUES ('tienda', ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor").bind(JSON.stringify(t)).run();
+      await anotar(env, yo.slug, 'cambió precios y contacto');
+      if (typeof caches !== 'undefined') { // los precios van dentro de cada galería: se renuevan solas en 60 s
+        const r = await env.DB.prepare("SELECT id FROM galerias WHERE estado = 'publicada'").all();
+        ctx.waitUntil(Promise.all(r.results.map(x => caches.default.delete(new Request(url.origin + '/publico/galeria/' + x.id)))).catch(() => {}));
+      }
+      return json(req, { ok: true, tienda: t });
+    }
+
+    // ---- Publicar / quitar / retirar ----
+    m = p.match(/^\/galerias\/([a-z0-9-]{3,90})\/(publicar|quitar|retirar)$/);
+    if (m && M === 'POST') {
+      const [g, e] = await galeriaPermitida(env, yo, m[1]);
+      if (!g) return err(req, 404, e);
+      const accion = m[2];
+      if (accion === 'publicar') {
+        if (g.estado === 'retirada' && !esAdmin) return err(req, 403, 'El administrador retiró esta galería. Pídele que la reponga.');
+        if (!g.titulo || !g.fecha) return err(req, 400, 'Faltan el nombre o la fecha del evento.');
+        const vis = await env.DB.prepare('SELECT COUNT(*) AS n FROM fotos WHERE galeria = ? AND oculta = 0').bind(g.id).first();
+        if (!vis || !vis.n) return err(req, 400, 'Sube al menos una foto antes de publicar.');
+        const pub = g.publicada || ahora();
+        await env.DB.prepare("UPDATE galerias SET estado = 'publicada', publicada = ?, vence = ? WHERE id = ?").bind(pub, g.permanente ? null : sumarMeses(pub, 12), g.id).run();
+        await anotar(env, yo.slug, g.estado === 'retirada' ? 'repuso galería' : 'publicó galería', g.id);
+      } else if (accion === 'quitar') {
+        if (g.estado !== 'publicada') return err(req, 400, 'La galería no está publicada.');
+        await env.DB.prepare("UPDATE galerias SET estado = 'borrador' WHERE id = ?").bind(g.id).run();
+        await anotar(env, yo.slug, 'quitó del sitio', g.id);
+      } else {
+        if (!esAdmin) return err(req, 403, 'Solo el administrador puede retirar galerías.');
+        await env.DB.prepare("UPDATE galerias SET estado = 'retirada' WHERE id = ?").bind(g.id).run();
+        await anotar(env, yo.slug, 'retiró galería', g.id);
+      }
+      purgar(ctx, url, g.id);
+      return json(req, { ok: true, galeria: await env.DB.prepare('SELECT * FROM galerias WHERE id = ?').bind(g.id).first() });
+    }
+
+    // Ocultar o mostrar una foto suelta (reversible; la foto no se borra)
+    m = p.match(/^\/galerias\/([a-z0-9-]{3,90})\/foto\/(\d{1,4})\/oculta$/);
+    if (m && M === 'POST') {
+      const [g, e] = await galeriaPermitida(env, yo, m[1]);
+      if (!g) return err(req, 404, e);
+      const { oculta } = await req.json().catch(() => ({}));
+      const n = parseInt(m[2], 10);
+      if (oculta && g.estado === 'publicada') {
+        const vis = await env.DB.prepare('SELECT COUNT(*) AS n FROM fotos WHERE galeria = ? AND oculta = 0 AND n <> ?').bind(g.id, n).first();
+        if (!vis || !vis.n) return err(req, 400, 'Es la única foto visible. Para quitar la galería del sitio usa el botón de abajo.');
+      }
+      await env.DB.prepare('UPDATE fotos SET oculta = ? WHERE galeria = ? AND n = ?').bind(oculta ? 1 : 0, g.id, n).run();
+      await anotar(env, yo.slug, oculta ? 'ocultó foto' : 'mostró foto', g.id + ' #' + n);
+      purgar(ctx, url, g.id);
+      return json(req, { ok: true });
+    }
+
     // ---- Galerías ----
     if (p === '/galerias' && M === 'GET') {
       const todas = esAdmin && url.searchParams.get('todas') === '1';
@@ -388,7 +516,7 @@ export default {
       const [g, e] = await galeriaPermitida(env, yo, m[1]);
       if (!g) return err(req, 404, e);
       if (M === 'GET') {
-        const f = await env.DB.prepare('SELECT n, ancho, alto, nombre, bytes_f, bytes_t, v FROM fotos WHERE galeria = ? ORDER BY n').bind(g.id).all();
+        const f = await env.DB.prepare('SELECT n, ancho, alto, nombre, bytes_f, bytes_t, v, oculta FROM fotos WHERE galeria = ? ORDER BY n').bind(g.id).all();
         return json(req, { ok: true, galeria: g, fotos: f.results });
       }
       if (M === 'PATCH') {
@@ -397,7 +525,9 @@ export default {
         const k = Object.keys(d);
         if (!k.length) return json(req, { ok: true });
         if ('categoria' in d) { k.push('permanente'); d.permanente = d.categoria === 'Portafolio' ? 1 : 0; }
+        if ('permanente' in d && g.publicada) { k.push('vence'); d.vence = d.permanente ? null : sumarMeses(g.publicada, 12); }
         await env.DB.prepare(`UPDATE galerias SET ${k.map(x => x + ' = ?').join(', ')} WHERE id = ?`).bind(...k.map(x => d[x]), g.id).run();
+        if (g.estado === 'publicada') purgar(ctx, url, g.id);
         return json(req, { ok: true });
       }
       if (M === 'DELETE') {
@@ -414,6 +544,7 @@ export default {
           env.DB.prepare('DELETE FROM galerias WHERE id = ?').bind(g.id),
         ]);
         await anotar(env, yo.slug, 'borró galería', g.id);
+        purgar(ctx, url, g.id);
         return json(req, { ok: true });
       }
     }
@@ -447,13 +578,19 @@ export default {
           ON CONFLICT(galeria, n) DO UPDATE SET ${tipo === 'f' ? 'bytes_f = ?3, ancho = COALESCE(?5, ancho), alto = COALESCE(?6, alto), nombre = COALESCE(?7, nombre)' : 'bytes_t = ?4'}, v = ?8`)
           .bind(g.id, n, tipo === 'f' ? u.length : 0, tipo === 't' ? u.length : 0, tipo === 'f' ? w : null, tipo === 'f' ? h : null, nombre, ver).run();
         await recalcular(env, g.id);
+        if (g.estado === 'publicada') purgar(ctx, url, g.id);
         return json(req, { ok: true });
       }
       if (M === 'DELETE' && !tipo) {
+        if (g.estado === 'publicada') {
+          const vis = await env.DB.prepare('SELECT COUNT(*) AS n FROM fotos WHERE galeria = ? AND oculta = 0 AND n <> ?').bind(g.id, n).first();
+          if (!vis || !vis.n) return err(req, 400, 'Es la única foto visible de una galería publicada. Primero quítala del sitio.');
+        }
         await env.FOTOS.delete([clave('f'), clave('t')]);
         await env.DB.prepare('DELETE FROM fotos WHERE galeria = ? AND n = ?').bind(g.id, n).run();
         if (g.portada === n) await env.DB.prepare('UPDATE galerias SET portada = NULL WHERE id = ?').bind(g.id).run();
         await recalcular(env, g.id);
+        if (g.estado === 'publicada') purgar(ctx, url, g.id);
         return json(req, { ok: true });
       }
     }

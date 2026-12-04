@@ -43,6 +43,7 @@ textarea.i{min-height:80px;resize:vertical}
 .ft .n{position:absolute;left:4px;top:4px;background:rgba(0,0,0,.65);padding:1px 6px;font:700 11px 'Space Mono',monospace}
 .ft button{position:absolute;width:30px;height:30px;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:15px;display:grid;place-items:center}
 .ft .st{right:36px;bottom:4px}.ft .st.on{background:var(--acc);color:#0a0a0a}.ft .dl{right:4px;bottom:4px}
+.ft .ve{right:68px;bottom:4px}.ft.oc{opacity:.4}.ft.oc .n::after{content:' · oculta'}
 .ft.subiendo{opacity:.45}.ft.fallo{outline:2px solid #ff6b55}
 .meter{height:18px;background:#1d1c19;margin:12px 0 6px;position:relative}.meter i{display:block;height:100%;background:var(--ok)}.meter i.alto{background:#e8c547}.meter i.lleno{background:#ff6b55}
 table.t{width:100%;border-collapse:collapse;margin-top:10px}table.t th,table.t td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -59,6 +60,9 @@ table.t th{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em
 .modal li{margin:10px 0 10px 18px;line-height:1.5;color:#dcd8cf}
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);max-width:90vw;background:var(--fg);color:#0a0a0a;padding:11px 16px;font-weight:800;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;z-index:30}#toast.on{opacity:1}
 [hidden]{display:none!important}
+.pt{width:100%;border-collapse:collapse}.pt td{padding:6px 6px 6px 0;vertical-align:middle}.pt input.i{padding:9px 10px;font-size:15px}
+.pt .chk{white-space:nowrap}.pub{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.pub p{flex:1 1 280px;line-height:1.55;color:#dcd8cf}
+.enlace{display:block;margin-top:10px;word-break:break-all;color:var(--ok)}
 </style></head><body>
 <header><b>SIETE.ZERO</b><span class="mono" id="quien">Panel</span><span id="hdr" hidden style="display:inline-flex;gap:8px"><a class="tb sm" href="/" target="_blank" rel="noopener">Ver sitio ↗</a><button class="tb sm" id="salir">Salir</button></span></header>
 
@@ -100,13 +104,13 @@ table.t th{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em
 </form>
 <div id="fotos" hidden>
 <h2>Fotos</h2>
-<p class="mono">Sube las copias para web que exportaste de Lightroom (JPEG, lado largo ~2400 px). El panel las reduce y les pone la firma de <span id="firmaN"></span>. Toca ★ para elegir la portada.</p>
+<p class="mono">Sube las copias para web que exportaste de Lightroom (JPEG, lado largo ~2400 px). El panel las reduce y les pone la firma de <span id="firmaN"></span>. Toca ★ para elegir la portada y 👁 para ocultar una foto del sitio sin borrarla.</p>
 <label class="drop" id="drop"><input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple hidden><b>Arrastra tus fotos aquí</b><span class="mono">o toca para elegirlas · se ordenan por nombre de archivo</span></label>
 <div class="prog" id="prog"><i></i></div><p class="mono" id="pmsg" style="margin-top:8px"></p>
 <div class="fg" id="fgrid"></div>
 <h2>Publicar</h2>
-<div class="box"><p style="line-height:1.55;color:#dcd8cf">Publicar la galería en el sitio (página, photobook, hoja de 6 fotos y aparición en Team) llega en la <b>etapa 2</b>. Por ahora la galería queda guardada como borrador con todas sus fotos.</p>
-<div class="acts"><button class="tb" disabled>Publicar en el sitio</button><span style="flex:1"></span><button class="tb sm dz" id="gdel">Borrar galería</button></div></div>
+<div class="box"><div class="pub"><p id="ptxt"></p></div><a class="enlace mono" id="plink" target="_blank" rel="noopener" hidden></a>
+<div class="acts"><button class="tb p" id="bpub" hidden>Publicar en el sitio</button><a class="tb" id="bver" target="_blank" rel="noopener" hidden>Ver en el sitio ↗</a><button class="tb sm" id="bcop" hidden>Copiar enlace</button><button class="tb sm" id="bqui" hidden>Quitar del sitio</button><button class="tb sm dz" id="bret" hidden>Retirar (admin)</button><span style="flex:1"></span><button class="tb sm dz" id="gdel">Borrar galería</button></div></div>
 </div>
 </section>
 
@@ -144,6 +148,22 @@ table.t th{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em
 <p class="mono" style="margin-top:14px;line-height:1.7">Blindaje: al llegar a cualquiera de los topes, el sistema se detiene en lugar de generar cobros. Solo tú puedes subir un tope, cambiándolo en Cloudflare (LIMITE_GB, TOPE_LECTURAS_MES, TOPE_ESCRITURAS_MES).</p>
 <table class="t"><thead><tr><th>Fotógrafo</th><th>Galerías</th><th>Espacio</th></tr></thead><tbody id="etab"></tbody></table>
 </section>
+
+<!-- Precios y contacto -->
+<section data-v="precios">
+<h1>Precios y contacto</h1>
+<p class="mono">Se aplican a todas las galerías publicadas. Los cambios se ven en el sitio en aproximadamente un minuto.</p>
+<form id="pf" class="box" style="margin-top:16px">
+<label class="f mono" for="pwa">WhatsApp para recibir pedidos (10 dígitos)</label><input class="i" id="pwa" inputmode="tel" maxlength="20" placeholder="Ej. 444 123 4567">
+<p class="mono" id="pwam" style="margin-top:8px;text-transform:none;letter-spacing:0"></p>
+<h2 style="font-size:18px">Productos</h2>
+<table class="pt"><tbody id="ptab"></tbody></table>
+<div class="acts"><button class="tb sm" type="button" id="padd">+ Agregar producto</button></div>
+<label class="f mono" for="pav">Texto debajo del pedido (opcional)</label><textarea class="i" id="pav" maxlength="300" placeholder="Después de enviar tu pedido te mandaremos las instrucciones de pago…"></textarea>
+<div class="acts"><button class="tb p" type="submit">Guardar precios y contacto</button><span class="mono" id="pmsg2"></span></div>
+<p class="mono" style="margin-top:12px;line-height:1.6">"Impresión" = el precio se multiplica por la cantidad de copias. Si no marcas impresión (como la descarga HD), se cobra una vez por foto.</p>
+</form>
+</section>
 </main>
 
 <div class="modal" id="reglas"><div class="box">
@@ -164,6 +184,8 @@ const fmtB=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':b>=1e6?(b/1e6).toFixed(1)+' MB':Ma
 const fmtF=s=>s?new Date(s+(s.length===10?'T12:00':'')).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):'';
 const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 const store={get(){try{return sessionStorage.getItem('szt')||localStorage.getItem('szt')||''}catch(e){return ''}},set(t,r){try{(r?localStorage:sessionStorage).setItem('szt',t)}catch(e){}},clear(){try{sessionStorage.removeItem('szt');localStorage.removeItem('szt');sessionStorage.removeItem('szp');localStorage.removeItem('szp')}catch(e){}}};
+const ESTADO={borrador:'Borrador',publicada:'En el sitio',retirada:'Retirada',archivada:'Archivada'};
+const SITIO='https://sietecero.com';
 let TOK='',YO=null,VISTA='galerias',TODAS=false,G=null,FOTOS=[],FOTOGRAFOS=[];
 
 async function api(path,opt={}){const h={'Authorization':'Bearer '+TOK};let body=opt.body;
@@ -178,7 +200,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('le').textContent='Revisando…'
 async function salir(expirada){if(!expirada&&TOK)api('/auth/salir',{body:{}}).catch(()=>{});TOK='';YO=null;store.clear();$('app').hidden=true;$('hdr').hidden=true;$('login').hidden=false;$('quien').textContent='Panel';if(expirada)$('le').textContent='Tu sesión terminó. Vuelve a entrar.'}
 $('salir').onclick=()=>salir(false);
 function arrancar(yo){YO=yo;$('login').hidden=true;$('app').hidden=false;$('hdr').hidden=false;$('quien').textContent=yo.nombre+(yo.rol==='admin'?' · Administrador':'');
- const T=[['galerias','Mis galerías']];if(yo.rol==='admin')T.push(['todas','Todas las galerías'],['bandeja','Bandeja <span class="badge" id="tbn" hidden>0</span>'],['fotografos','Fotógrafos'],['espacio','Espacio']);
+ const T=[['galerias','Mis galerías']];if(yo.rol==='admin')T.push(['todas','Todas las galerías'],['bandeja','Bandeja <span class="badge" id="tbn" hidden>0</span>'],['fotografos','Fotógrafos'],['precios','Precios y contacto'],['espacio','Espacio']);
  $('tabs').innerHTML=T.map(([k,t])=>'<button class="tb" data-t="'+k+'">'+t+'</button>').join('');
  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>ir(b.dataset.t));
  if(!yo.acepto&&yo.rol!=='admin')$('reglas').classList.add('on');
@@ -188,13 +210,13 @@ $('rok').onclick=async()=>{try{await api('/yo/acepto',{body:{}});YO.acepto=1;$('
 function ir(v){VISTA=v;TODAS=v==='todas';const sec=v==='todas'?'galerias':v;
  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.dataset.v!==sec);
  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===v));
- if(sec==='galerias')cargarGalerias();if(v==='bandeja')cargarBandeja();if(v==='fotografos')cargarFotografos();if(v==='espacio')cargarEspacio();scrollTo(0,0)}
+ if(sec==='galerias')cargarGalerias();if(v==='bandeja')cargarBandeja();if(v==='fotografos')cargarFotografos();if(v==='espacio')cargarEspacio();if(v==='precios')cargarPrecios();scrollTo(0,0)}
 
 // ---------- galerías ----------
 async function cargarGalerias(){$('gtit').textContent=TODAS?'Todas las galerías':'Mis galerías';$('gsub').textContent=TODAS?'Galerías de todo el equipo.':'Crea una galería, sube tus fotos y elige la portada.';$('nueva').hidden=TODAS;
  $('glist').innerHTML='<p class="mono">Cargando…</p>';
  try{const j=await api('/galerias'+(TODAS?'?todas=1':''));const L=j.galerias;
-  $('glist').innerHTML=L.length?L.map(g=>'<button class="gc" data-id="'+esc(g.id)+'"><div class="im" style="'+(g.fotos?'background-image:url('+API+'/foto/'+esc(g.id)+'/t/'+(g.portada||1)+(g.portada_v?'-'+g.portada_v:'')+'.jpg)':'')+'">'+(g.fotos?'':'<span class="mono">Sin fotos</span>')+'</div><div class="tx"><span class="est '+esc(g.estado)+' mono">'+esc(g.estado)+'</span><h3>'+esc(g.titulo)+'</h3><p class="mono">'+fmtF(g.fecha)+' · '+g.fotos+' fotos · '+fmtB(g.bytes)+(TODAS?'<br>'+esc(g.fotografo_nombre||g.fotografo):'')+'</p></div></button>').join('')
+  $('glist').innerHTML=L.length?L.map(g=>'<button class="gc" data-id="'+esc(g.id)+'"><div class="im" style="'+(g.fotos?'background-image:url('+API+'/foto/'+esc(g.id)+'/t/'+(g.portada||1)+(g.portada_v?'-'+g.portada_v:'')+'.jpg)':'')+'">'+(g.fotos?'':'<span class="mono">Sin fotos</span>')+'</div><div class="tx"><span class="est '+esc(g.estado)+' mono">'+esc(ESTADO[g.estado]||g.estado)+'</span><h3>'+esc(g.titulo)+'</h3><p class="mono">'+fmtF(g.fecha)+' · '+g.fotos+' fotos · '+fmtB(g.bytes)+(TODAS?'<br>'+esc(g.fotografo_nombre||g.fotografo):'')+'</p></div></button>').join('')
   :'<div class="empty">'+(TODAS?'Todavía no hay galerías.':'Aún no tienes galerías. Pulsa <b>+ Nueva galería</b> para empezar.')+'</div>';
   $('glist').querySelectorAll('.gc').forEach(b=>b.onclick=()=>abrir(b.dataset.id))}catch(e){if(e.message!=='401')$('glist').innerHTML='<div class="empty">No se pudo cargar: '+esc(e.message)+'</div>'}}
 $('nueva').onclick=()=>abrir(null);
@@ -205,14 +227,29 @@ async function abrir(id){document.querySelectorAll('main>section').forEach(s=>s.
  if(!id){G=null;FOTOS=[];$('etit').textContent='Nueva galería';$('eest').hidden=true;$('emeta').textContent='';$('gf').reset();$('gfe').value=new Date().toISOString().slice(0,10);selFotografos(YO.slug);$('gfo').disabled=false;$('gsave').textContent='Crear galería y subir fotos →';$('fotos').hidden=true;$('gti').focus();return}
  try{const j=await api('/galerias/'+id);G=j.galeria;FOTOS=j.fotos;pintarEditor()}catch(e){if(e.message!=='401'){toast(e.message);ir('galerias')}}}
 function nombreDe(s){const f=FOTOGRAFOS.find(x=>x.slug===s);return f?f.nombre:(s===YO.slug?YO.nombre:s)}
-function pintarEditor(){$('etit').textContent=G.titulo;$('eest').hidden=false;$('eest').className='est mono '+G.estado;$('eest').textContent=G.estado;
+function pintarEditor(){$('etit').textContent=G.titulo;$('eest').hidden=false;$('eest').className='est mono '+G.estado;$('eest').textContent=ESTADO[G.estado]||G.estado;
  $('emeta').textContent=nombreDe(G.fotografo)+' · '+G.fotos+' fotos · '+fmtB(G.bytes);
  $('gti').value=G.titulo;$('gfe').value=G.fecha||'';$('gca').value=G.categoria||'Otro';$('glu').value=G.lugar||'';$('gpa').value=G.participantes||'';$('gde').value=G.descripcion||'';
- selFotografos(G.fotografo);$('gfo').disabled=true;$('gsave').textContent='Guardar datos';$('fotos').hidden=false;$('firmaN').textContent=nombreDe(G.fotografo);pintarFotos()}
-function pintarFotos(){$('fgrid').innerHTML=FOTOS.map(f=>'<div class="ft" data-n="'+f.n+'" style="background-image:url('+(f.local||API+'/foto/'+G.id+'/t/'+f.n+(f.v?'-'+f.v:'')+'.jpg')+')"><span class="n">'+String(f.n).padStart(3,'0')+'</span>'+(f.local?'':'<button class="st'+(G.portada===f.n?' on':'')+'" title="Usar como portada" data-a="st">★</button><button class="dl" title="Quitar foto" data-a="dl">✕</button>')+'</div>').join('')}
+ selFotografos(G.fotografo);$('gfo').disabled=true;$('gsave').textContent='Guardar datos';$('fotos').hidden=false;$('firmaN').textContent=nombreDe(G.fotografo);pintarFotos();pintarPublicar()}
+function pintarPublicar(){const st=G.estado,adm=YO.rol==='admin',url=SITIO+'/galeria/?g='+G.id,vis=FOTOS.filter(f=>!f.oculta&&!f.local).length;
+ const T={borrador:'La galería es un <b>borrador</b>: solo la ves tú. Al publicarla aparece en el sitio con su página para elegir y pedir fotos, su photobook y su hoja de 6 fotos'+(G.categoria==='Portafolio'?', en tu perfil de Team (los portafolios no salen en la página principal).':', en la página principal (6 más recientes), en "Todas las galerías" y en el perfil del fotógrafo en Team.'),
+  publicada:'<b>Está en el sitio.</b> Puedes seguir corrigiendo datos y fotos: los cambios se ven en aproximadamente un minuto.'+(G.vence&&!G.permanente?' Activa hasta el '+fmtF(G.vence.slice(0,10))+'.':''),
+  retirada:adm?'<b>Retirada por el administrador.</b> No se ve en el sitio. Puedes reponerla cuando quieras.':'<b>El administrador retiró esta galería</b> y no se ve en el sitio. Si crees que es un error, contáctalo.'};
+ $('ptxt').innerHTML=T[st]||'';$('bpub').hidden=!(st==='borrador'||(st==='retirada'&&adm));$('bpub').textContent=st==='retirada'?'Reponer en el sitio':'Publicar en el sitio';$('bpub').disabled=!vis;
+ if(!vis&&st==='borrador')$('ptxt').innerHTML+='<br><span class="mono">Sube al menos una foto para poder publicar.</span>';
+ const pub=st==='publicada';$('bver').hidden=$('bcop').hidden=$('bqui').hidden=$('plink').hidden=!pub;$('bret').hidden=!(pub&&adm);$('bver').href=url;$('plink').href=url;$('plink').textContent=url;
+ $('gdel').hidden=!(adm||st==='borrador')}
+async function accion(a,conf){if(conf&&!confirm(conf))return;try{const j=await api('/galerias/'+G.id+'/'+a,{body:{}});G=j.galeria;pintarEditor();
+ toast(a==='publicar'?'¡Publicada! Ya está en el sitio.':a==='quitar'?'Se quitó del sitio. Quedó como borrador.':'Galería retirada del sitio.')}catch(e){if(e.message!=='401')toast(e.message)}}
+$('bpub').onclick=()=>accion('publicar',G.estado==='retirada'?null:'¿Publicar "'+G.titulo+'" en sietecero.com?');
+$('bqui').onclick=()=>accion('quitar','¿Quitar "'+G.titulo+'" del sitio? Quedará como borrador y podrás publicarla de nuevo.');
+$('bret').onclick=()=>accion('retirar','¿Retirar "'+G.titulo+'" del sitio? El fotógrafo no podrá volver a publicarla; solo tú puedes reponerla.');
+$('bcop').onclick=async()=>{try{await navigator.clipboard.writeText($('plink').href);toast('Enlace copiado')}catch(e){toast('Copia el enlace que aparece arriba')}};
+function pintarFotos(){$('fgrid').innerHTML=FOTOS.map(f=>'<div class="ft'+(f.oculta?' oc':'')+'" data-n="'+f.n+'" style="background-image:url('+(f.local||API+'/foto/'+G.id+'/t/'+f.n+(f.v?'-'+f.v:'')+'.jpg')+')"><span class="n">'+String(f.n).padStart(3,'0')+'</span>'+(f.local?'':'<button class="ve" title="'+(f.oculta?'Mostrar en el sitio':'Ocultar del sitio')+'" data-a="ve">'+(f.oculta?'◌':'👁')+'</button><button class="st'+(G.portada===f.n?' on':'')+'" title="Usar como portada" data-a="st">★</button><button class="dl" title="Quitar foto" data-a="dl">✕</button>')+'</div>').join('')}
 $('fgrid').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const n=+b.closest('.ft').dataset.n;
  if(b.dataset.a==='st'){try{await api('/galerias/'+G.id,{method:'PATCH',body:{portada:n}});G.portada=n;pintarFotos();toast('Portada actualizada')}catch(err){toast(err.message)}}
- if(b.dataset.a==='dl'){if(!confirm('¿Quitar la foto '+String(n).padStart(3,'0')+'?'))return;try{await api('/galerias/'+G.id+'/foto/'+n,{method:'DELETE'});FOTOS=FOTOS.filter(f=>f.n!==n);if(G.portada===n)G.portada=null;G.fotos--;pintarFotos();toast('Foto quitada')}catch(err){toast(err.message)}}};
+ if(b.dataset.a==='ve'){const f=FOTOS.find(x=>x.n===n),oc=!f.oculta;try{await api('/galerias/'+G.id+'/foto/'+n+'/oculta',{body:{oculta:oc}});f.oculta=oc?1:0;pintarFotos();pintarPublicar();toast(oc?'Foto oculta: ya no se ve en el sitio':'La foto vuelve a verse en el sitio')}catch(err){toast(err.message)}}
+ if(b.dataset.a==='dl'){if(!confirm('¿Quitar la foto '+String(n).padStart(3,'0')+'?'))return;try{await api('/galerias/'+G.id+'/foto/'+n,{method:'DELETE'});FOTOS=FOTOS.filter(f=>f.n!==n);if(G.portada===n)G.portada=null;G.fotos--;pintarFotos();pintarPublicar();toast('Foto quitada')}catch(err){toast(err.message)}}};
 $('gf').onsubmit=async e=>{e.preventDefault();const d={titulo:$('gti').value.trim(),fecha:$('gfe').value,categoria:$('gca').value,lugar:$('glu').value.trim(),participantes:$('gpa').value.trim(),descripcion:$('gde').value.trim()};
  $('gmsg').textContent='Guardando…';try{if(!G){if(YO.rol==='admin')d.fotografo=$('gfo').value;const j=await api('/galerias',{body:d});await abrir(j.id);$('gmsg').textContent='';toast('Galería creada. Ahora sube las fotos.');$('drop').scrollIntoView({behavior:'smooth'})}
  else{await api('/galerias/'+G.id,{method:'PATCH',body:d});Object.assign(G,d);pintarEditor();$('gmsg').textContent='Guardado ✓'}}catch(err){$('gmsg').textContent=err.message}};
@@ -284,6 +321,18 @@ async function cargarEspacio(){try{const j=await api('/espacio');const pct=j.usa
  const med=(k,o,txt)=>{const q=o.mes/o.tope*100;$(k+'us').textContent=o.mes.toLocaleString('es-MX')+' '+txt;$(k+'lim').textContent='Tope: '+o.tope.toLocaleString('es-MX')+' · gratis: '+o.gratis.toLocaleString('es-MX');const b=$(k+'bar');b.style.width=Math.min(100,q).toFixed(1)+'%';b.className=q>=100?'lleno':q>=80?'alto':''};
  if(j.lecturas)med('l',j.lecturas,'lecturas este mes');if(j.escrituras)med('s',j.escrituras,'subidas este mes');
  $('etab').innerHTML=j.por_fotografo.map(f=>'<tr><td>'+esc(f.nombre)+'</td><td>'+f.galerias+'</td><td>'+fmtB(f.bytes)+'</td></tr>').join('')}catch(e){if(e.message!=='401')toast(e.message)}}
+
+// ---------- precios y contacto ----------
+let PRODS=[];
+async function cargarPrecios(){try{const j=await api('/config');const t=j.tienda;$('pwa').value=t.whatsapp?(t.whatsapp.startsWith('52')&&t.whatsapp.length===12?t.whatsapp.slice(2):t.whatsapp):'';$('pav').value=t.aviso||'';PRODS=t.productos.map(x=>({...x}));pintarProds();waMsg()}catch(e){if(e.message!=='401')toast(e.message)}}
+function pintarProds(){$('ptab').innerHTML=PRODS.map((p,i)=>'<tr data-i="'+i+'"><td style="width:60%"><input class="i" data-k="n" value="'+esc(p.n)+'" maxlength="60" placeholder="Nombre del producto"></td><td style="width:22%"><input class="i" data-k="p" type="number" min="0" step="1" value="'+p.p+'" aria-label="Precio en pesos"></td><td class="chk mono"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-k="print"'+(p.print?' checked':'')+'> Impresión</label></td><td><button class="tb sm dz" type="button" data-q="'+i+'" title="Quitar">✕</button></td></tr>').join('')}
+$('ptab').oninput=e=>{const r=e.target.closest('tr'),k=e.target.dataset.k;if(!r||!k)return;const p=PRODS[+r.dataset.i];p[k]=k==='print'?e.target.checked:k==='p'?+e.target.value:e.target.value};
+$('ptab').onchange=$('ptab').oninput;
+$('ptab').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;PRODS.splice(+b.dataset.q,1);pintarProds()};
+$('padd').onclick=()=>{PRODS.push({id:'',n:'',p:0,print:true});pintarProds();$('ptab').lastChild.querySelector('input').focus()};
+function waMsg(){const n=$('pwa').value.replace(/\D/g,'');$('pwam').textContent=!n?'Sin WhatsApp: el cliente podrá copiar su pedido, pero el botón de WhatsApp no funcionará.':n.length===10||(n.length>=11&&n.length<=15)?'✓ Los pedidos llegarán a wa.me/'+(n.length===10?'52'+n:n):'Revisa el número: deben ser 10 dígitos.'}
+$('pwa').oninput=waMsg;
+$('pf').onsubmit=async e=>{e.preventDefault();$('pmsg2').textContent='Guardando…';try{const j=await api('/config',{method:'PUT',body:{whatsapp:$('pwa').value,aviso:$('pav').value.trim(),productos:PRODS}});PRODS=j.tienda.productos;pintarProds();$('pmsg2').textContent='Guardado ✓';toast('Precios y contacto guardados')}catch(err){$('pmsg2').textContent=err.message}};
 
 // ---------- inicio ----------
 (async()=>{TOK=store.get();if(!TOK)return;try{const j=await api('/yo');arrancar(j.yo)}catch(e){}})();

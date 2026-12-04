@@ -150,6 +150,9 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
 .gc strong{font-weight:900;font-size:clamp(20px,2.6vw,30px);letter-spacing:-.02em;text-transform:uppercase}
 .gc u{text-decoration:none;color:var(--fg);opacity:.75}
 .gc:hover u{opacity:1;color:var(--c)}
+.gvacio{border:1px dashed var(--line);padding:40px 24px;color:var(--mut);text-align:center;line-height:1.6}
+.gall{display:inline-block;border:1px solid var(--fg);padding:14px 24px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;transition:background .25s,color .25s}.gall:hover{background:var(--fg);color:#0a0a0a}
+[hidden]{display:none!important}
 nav .pill{border:1px solid currentColor;padding:6px 12px;margin:-7px 0}
 .playing{overflow:visible!important;margin-bottom:34px}
 .playing::after{display:none!important}
@@ -215,10 +218,21 @@ nav .pill{border:1px solid currentColor;padding:6px 12px;margin:-7px 0}
 <p class="mono" style="color:var(--acc);margin-bottom:18px">Galerías de eventos</p>
 <h2>Encuentra<br>tus fotos</h2>
 <p style="max-width:560px;color:var(--mut);line-height:1.5;margin:-3vh 0 5vh">¿Estuviste en uno de nuestros eventos? Entra a tu galería, elige tus fotos favoritas y pídelas en impresión o en alta definición.</p>
-<div class="gf">
-<a class="gc" style="--c:#ff3b1f" href="galeria-ejemplo/"><i id="gp1"></i><span><em class="mono">Deportes · 30 fotos</em><strong>Galería de ejemplo 1</strong><u class="mono">Ver galería →</u></span></a>
-<a class="gc" style="--c:#e8c26a" href="galeria-ejemplo-2/"><i id="gp2"></i><span><em class="mono">Cultural · 18 fotos</em><strong>Galería de ejemplo 2</strong><u class="mono">Ver galería →</u></span></a>
-</div>
+<div class="gf" id="gfr"></div>
+<p class="gvacio" id="gvac" hidden>Muy pronto publicaremos aquí las galerías de nuestros próximos eventos.</p>
+<p style="margin-top:28px"><a class="gall" href="galerias/">Ver todas las galerías →</a></p>
+<script>
+// Galerías: las 6 más recientes publicadas desde el panel (los portafolios solo aparecen en Team)
+(()=>{const API='https://api.sietecero.com',N_GAL=6,COL={Deportes:'#ff3b1f',Social:'#4f6bff',Cultural:'#e8c26a',Comercial:'#19c37d',Otro:'#8a8780'};
+ const fmt=s=>s?new Date(s+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):'';
+ fetch(API+'/publico/galerias').then(r=>r.json()).then(j=>{const L=(j.galerias||[]).filter(g=>g.categoria!=='Portafolio').slice(0,N_GAL),c=document.getElementById('gfr');
+  if(!L.length){document.getElementById('gvac').hidden=false;return}
+  L.forEach(g=>{const a=document.createElement('a');a.className='gc';a.href='galeria/?g='+g.id;a.style.setProperty('--c',COL[g.categoria]||COL.Otro);
+   a.innerHTML='<i></i><span><em class="mono"></em><strong></strong><u class="mono">Ver galería →</u></span>';
+   a.querySelector('i').style.background='#161513 center/cover url('+API+'/foto/'+g.id+'/t/'+String(g.portada).replace(/-$/,'')+'.jpg)';
+   a.querySelector('em').textContent=(g.categoria||'Galería')+' · '+g.fotos+' fotos'+(g.fecha?' · '+fmt(g.fecha):'');a.querySelector('strong').textContent=g.titulo;c.appendChild(a)})
+ }).catch(()=>{document.getElementById('gvac').hidden=false})})();
+</script>
 </section>
 
 <section id="proyectos">
@@ -373,8 +387,6 @@ const hs=document.getElementById('hs');
 const hl=[...D,...S,...V,...F,...B,...R,...Q,...W,...L].sort(()=>Math.random()-.5).map(s=>{const i=document.createElement('i');i.style.background='center/cover url('+s+')';hs.appendChild(i);return i});
 let hn=0;hl[0].classList.add('on');
 setInterval(()=>{hl[hn].classList.remove('on');hn=(hn+1)%hl.length;hl[hn].classList.add('on')},5000);
-document.getElementById('gp2').style.background='center/cover url('+D[0]+')';
-document.getElementById('gp1').style.background='center/cover url('+F[0]+')';
 document.getElementById('vp0').style.background='center/cover url('+F[0]+')';
 document.getElementById('vp1').style.background='center/cover url('+V[1]+')';
 const vb=document.querySelectorAll('.vf button'),vds=document.querySelectorAll('.vd');
