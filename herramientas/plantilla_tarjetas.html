@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tarjetas · %%TITULO%% — SIETE.ZERO</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;800;900&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--fg:#f2efe8;--mut:#8a8780;--acc:#ff3b1f;--line:#26241f;color-scheme:dark}*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:Archivo,Helvetica,Arial,sans-serif;padding:0 4vw 60px}
+a{color:inherit;text-decoration:none}.mono{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 14px;flex-wrap:wrap}
+.tb{border:1px solid var(--fg);padding:10px 16px;font:800 12px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:none;color:var(--fg);cursor:pointer;white-space:nowrap}.tb:hover{background:var(--fg);color:#0a0a0a}.tb.p{background:var(--acc);border-color:var(--acc);color:#0a0a0a}
+h1{font-weight:900;font-size:clamp(34px,8vw,96px);letter-spacing:-.05em;line-height:.9;text-transform:uppercase;margin:20px 0 10px}
+.sub{color:var(--mut);max-width:560px;line-height:1.5;margin-bottom:26px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px;justify-items:center}
+.k{width:100%;max-width:300px;aspect-ratio:5/7;perspective:900px;cursor:pointer}
+.in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.k.f .in{transform:rotateY(180deg)}
+.fa,.fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fa img{width:100%;height:100%;display:block;filter:drop-shadow(0 12px 22px rgba(0,0,0,.6))}
+.fb{transform:rotateY(180deg);background:#0d0d0d;border:3px solid var(--acc);padding:22px;display:flex;flex-direction:column;justify-content:space-between;clip-path:polygon(0 0,86% 0,100% 5%,100% 100%,0 100%)}
+.fb b{font-weight:900;font-size:24px;letter-spacing:-.03em;text-transform:uppercase;line-height:1}
+.fb .bt{display:flex;flex-direction:column;gap:8px}
+.fb .tb{font-size:11px;padding:9px 10px;text-align:center}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);max-width:90vw;background:var(--fg);color:#0a0a0a;padding:11px 16px;font-weight:800;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}#toast.on{opacity:1}
+</style></head><body>
+<header><a class="tb" href="../">&larr; Galería</a><span class="mono">Tarjetas coleccionables · %%FOTOGRAFO%%</span></header>
+<h1>%%TITULO%%<br>Cards</h1>
+<p class="sub">Toca una tarjeta para voltearla. Compártela directo a tus redes o descarga la hoja para imprimir (carta, 9 tarjetas por hoja, lista para recortar).</p>
+<p style="margin-bottom:26px"><a class="tb p" href="hoja-impresion.pdf" target="_blank" rel="noopener">Hoja para imprimir (PDF)</a></p>
+<main class="g" id="g"></main><div id="toast"></div>
+<script>
+const D=%%DATA%%,toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),4200)},g=document.getElementById('g');
+const nn=i=>String(i+1).padStart(3,'0');
+D.forEach((d,i)=>{const k=document.createElement('div');k.className='k';
+ k.innerHTML='<div class="in"><div class="fa"><img loading="lazy" src="'+nn(i)+'.png" alt="'+d.n+'"></div><div class="fb"><div><span class="mono">SZ-'+String(i+1).padStart(4,'0')+'</span><br><b>'+d.n+'</b></div><div class="bt"><button class="tb p" data-s="'+i+'">Compartir</button><a class="tb" href="'+nn(i)+'.png" download="siete-zero-'+nn(i)+'.png">Descargar</a></div></div></div>';
+ k.onclick=e=>{if(e.target.closest('button,a'))return;k.classList.toggle('f')};
+ const m=e=>{if(k.classList.contains('f'))return;const r=k.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;k.firstChild.style.transform='rotateY('+x*14+'deg) rotateX('+(-y*14)+'deg)'};
+ k.onmousemove=m;k.onmouseleave=()=>{if(!k.classList.contains('f'))k.firstChild.style.transform=''};
+ g.appendChild(k)});
+g.onclick=async e=>{const b=e.target.closest('button[data-s]');if(!b)return;const i=+b.dataset.s;
+ try{const r=await fetch(nn(i)+'.png'),bl=await r.blob(),f=new File([bl],'siete-zero-'+nn(i)+'.png',{type:'image/png'}),d={files:[f],title:D[i].n+' · SIETE.ZERO'};
+  if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch(_){}return}
+  const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('Se descargó la tarjeta lista para subirla')}catch(_){toast('No se pudo preparar la tarjeta')}};
+</script></body></html>
