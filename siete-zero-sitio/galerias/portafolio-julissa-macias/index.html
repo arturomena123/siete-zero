@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIETE.ZERO — Portafolio · Julissa Macias</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;800;900&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--fg:#f2efe8;--mut:#8a8780;--acc:#ff3b1f;--line:#26241f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:Archivo,Helvetica,Arial,sans-serif;padding-bottom:96px}
+.mono{font-family:'Space Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+button,select,input,textarea{font:inherit;color:inherit}
+header{padding:78px 4vw 18px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+header b{font-weight:900;font-size:20px;letter-spacing:-.02em}
+h1{font-weight:900;font-size:clamp(34px,7vw,88px);letter-spacing:-.04em;line-height:.9;text-transform:uppercase;padding:0 4vw}
+.sub{padding:14px 4vw 20px;color:var(--mut);max-width:640px;line-height:1.5}
+.demo{margin:0 4vw 18px;padding:10px 14px;border:1px dashed var(--line);color:var(--mut)}
+.g{columns:3 280px;column-gap:10px;padding:0 4vw}
+.it{position:relative;break-inside:avoid;margin:0 0 10px;cursor:pointer;overflow:hidden}
+.it img{display:block;width:100%;height:auto;transition:transform .5s}
+.it:hover img{transform:scale(1.03)}
+.it .n{position:absolute;left:10px;bottom:8px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.s{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:rgba(10,10,10,.45);color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center}
+.it.on{outline:3px solid var(--acc);outline-offset:-3px}
+.it.on .s,.lb .s.on{background:var(--acc);border-color:var(--acc)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(10,10,10,.95);border-top:1px solid var(--line);padding:12px 4vw calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.home{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:4vw;z-index:40;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg);background:rgba(10,10,10,.82);border:1px solid var(--fg);padding:10px 16px;font-weight:900;letter-spacing:-.01em;backdrop-filter:blur(6px);transition:background .25s,color .25s}
+.home:hover{background:var(--fg);color:#0a0a0a}
+.btn{display:inline-block;text-decoration:none;background:var(--acc);color:#0a0a0a;border:0;padding:13px 22px;font-weight:800;cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
+.btn.o{background:none;color:var(--fg);border:1px solid var(--fg)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.lb{position:fixed;inset:0;z-index:50;background:#080808;display:none;align-items:center;justify-content:center}
+.lb.on{display:flex}
+.lb img{max-width:94vw;max-height:82vh;object-fit:contain}
+.lb .x,.lb .p,.lb .nx{position:absolute;background:rgba(0,0,0,.4);border:1px solid #fff;color:#fff;width:44px;height:44px;cursor:pointer;font-size:20px}
+.lb .x{top:calc(14px + env(safe-area-inset-top,0px));left:14px}
+.lb .p{left:14px;top:50%}.lb .nx{right:14px;top:50%}
+.lb .s{top:calc(14px + env(safe-area-inset-top,0px));right:14px}
+.lb .c{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:18px;height:44px;line-height:44px;color:#fff}
+.dr{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;justify-content:flex-end}
+.dr.on{display:flex}
+.pn{background:var(--bg);border-left:1px solid var(--line);width:min(100%,520px);height:100%;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px))}
+.pn h2{font-weight:900;font-size:30px;letter-spacing:-.03em;text-transform:uppercase}
+.row{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.row img{width:56px;height:56px;object-fit:cover}
+.row select{display:block;background:#161513;border:1px solid var(--line);padding:7px;width:100%;margin-top:4px}
+.row .q{display:flex;gap:8px;align-items:center;margin-top:6px}
+.row .q button{width:28px;height:28px;background:none;border:1px solid var(--line);cursor:pointer}
+.row .pr{text-align:right}
+.row .pr button{background:none;border:0;color:var(--mut);cursor:pointer;margin-top:6px}
+.fld{display:block;width:100%;background:#161513;border:1px solid var(--line);padding:11px;margin:8px 0 12px}
+textarea.fld{height:150px;resize:vertical}
+.tot{display:flex;justify-content:space-between;font-weight:900;font-size:22px;padding:14px 0;border-top:1px solid var(--line)}
+body.nv .s,body.nv .bar,body.nv .dr{display:none!important}body.nv{padding-bottom:40px}.lb .sh{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:14px;height:44px;padding:0 16px;background:#f2efe8;border:0;color:#0a0a0a;cursor:pointer;font:800 13px Archivo,Helvetica,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:8px;transition:opacity .2s}.lb .sh.wait{opacity:.55;cursor:progress}.lb .sh:not(.wait):hover{background:#ff3b1f}#sztoast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);max-width:90vw;background:#f2efe8;color:#0a0a0a;padding:11px 16px;font-weight:800;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99;text-align:center}#sztoast.on{opacity:1}</style></head><body>
+<a class="home" href="../../team/julissa-macias/" aria-label="Volver al perfil de Julissa Macias"><span aria-hidden="true">←</span> Julissa Macias</a>
+<header><b>SIETE.ZERO</b><span class="mono">Portafolio · <span id="cnt"></span> fotos</span></header>
+<h1>Portafolio</h1>
+<p class="sub">Toca una foto para verla en grande y marca con ✓ las que quieras. Al final revisa tu pedido y envíalo: te responderemos con las instrucciones de pago y la entrega.</p>
+<p style="padding:0 4vw 18px"><a class="btn" href="libro/">Ver photobook →</a> <a class="btn o" href="calendario-2027.pdf" target="_blank" rel="noopener">Calendario 2027 (PDF)</a> <a class="btn o" href="reel/">Ver reel →</a> <a class="btn o" href="hoja/">Hoja de 6 fotos →</a></p>
+<p class="demo mono">Vista de prueba · precios de ejemplo</p>
+<div class="g" id="g"></div>
+<div class="bar"><span id="bs"></span><button class="btn" id="ob" disabled>Ver pedido</button></div>
+<div class="lb" id="lb"><button class="x" id="lx" aria-label="Cerrar">✕</button><button class="p" id="lp" aria-label="Anterior">‹</button><button class="nx" id="ln" aria-label="Siguiente">›</button><button class="s" id="ls" aria-label="Elegir foto">✓</button><button class="sh wait" id="lsh" aria-label="Compartir foto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span id="lshT">Preparando…</span></button><img id="li" alt=""><div class="c mono" id="lc"></div></div>
+<div class="dr" id="dr"><div class="pn">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Tu pedido</h2><button class="btn o" id="dx">Cerrar</button></div>
+<select class="fld" id="all"></select>
+<div id="rows"></div>
+<div class="tot"><span>Total</span><span id="tot"></span></div>
+<input class="fld" id="nm" placeholder="Tu nombre" autocomplete="name">
+<textarea class="fld" id="ord" readonly></textarea>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn o" id="cp">Copiar pedido</button></div>
+
+<p class="sub" style="padding:14px 0 0;font-size:13px">Después de enviar tu pedido te mandaremos las instrucciones de pago. Al confirmarlo recibirás tus archivos en alta definición o tus impresiones.</p>
+<p style="margin-top:16px"><a class="btn o" href="../../team/julissa-macias/">← Volver a Julissa Macias</a></p>
+<p class="sub" style="padding:14px 0 0;font-size:13px">Después de enviar tu pedido te mandaremos las instrucciones de pago. Al confirmarlo recibirás tus archivos en alta definición o tus impresiones.</p>
+</div></div>
+<div id="sztoast"></div>
+<script>
+const CFG={title:'Portafolio · Julissa Macias',id:'portafolio-julissa-macias',whatsapp:'',prods:{hd:{n:'Descarga HD',p:60,print:false},p10:{n:'Impresión 10×15 cm',p:35,print:true},p13:{n:'Impresión 13×18 cm',p:50,print:true},p20:{n:'Impresión 20×25 cm',p:90,print:true},p30:{n:'Impresión 30×40 cm',p:180,print:true}}};
+const N=65,FP=(i,k)=>k+"/"+String(i+1).padStart(3,"0")+".jpg";const IMGS=Array.from({length:N},(_,i)=>FP(i,"t")),FULL=Array.from({length:N},(_,i)=>FP(i,"f"));
+const $=id=>document.getElementById(id);if(CFG.venta===false)document.body.classList.add('nv');
+let sel={},cur=0,lastProd='hd';
+try{sel=JSON.parse(localStorage.getItem('sz-'+CFG.id)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('sz-'+CFG.id,JSON.stringify(sel))}catch(e){}};
+const pad=i=>String(i+1).padStart(3,'0');
+const money=n=>'$'+n.toLocaleString('es-MX');
+const price=s=>CFG.prods[s.prod].p*(CFG.prods[s.prod].print?s.qty:1);
+const keys=()=>Object.keys(sel).map(Number).sort((a,b)=>a-b);
+$('cnt').textContent=IMGS.length;
+const g=$('g');
+IMGS.forEach((src,i)=>{const d=document.createElement('div');d.className='it';d.innerHTML='<img alt="Foto '+pad(i)+'" loading="lazy"><button class="s" aria-label="Elegir foto">✓</button><span class="n mono">'+pad(i)+'</span>';d.firstChild.src=src;d.onclick=e=>{if(e.target.closest('.s'))tog(i);else openLb(i)};g.appendChild(d)});
+function tog(i){if(sel[i])delete sel[i];else sel[i]={prod:lastProd,qty:1};save();paint()}
+function paint(){
+ [...g.children].forEach((d,i)=>d.classList.toggle('on',!!sel[i]));
+ const k=keys();
+ $('bs').textContent=k.length?k.length+(k.length===1?' foto elegida':' fotos elegidas')+' · '+money(k.reduce((a,i)=>a+price(sel[i]),0)):'Aún no eliges fotos';
+ $('ob').disabled=!k.length;
+ $('ls').classList.toggle('on',!!sel[cur]);
+}
+function openLb(i){cur=i;showLb();$('lb').classList.add('on')}
+function showLb(){$('li').src=FULL[cur];$('lc').textContent=pad(cur)+' / '+String(IMGS.length).padStart(3,'0');$('ls').classList.toggle('on',!!sel[cur])}
+const step=d=>{cur=(cur+d+IMGS.length)%IMGS.length;showLb()};
+
+const shareCache={};
+function shareFile(i){if(shareCache[i])return shareCache[i];return shareCache[i]=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const M=1080,sc=Math.min(1,M/Math.max(im.width,im.height)),w=Math.round(im.width*sc),h=Math.round(im.height*sc),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);const fs=Math.max(14,Math.round(w*.028));x.font='800 '+fs+'px Archivo,Helvetica,Arial,sans-serif';x.textAlign='right';x.textBaseline='bottom';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=6;x.fillStyle='rgba(255,255,255,.85)';x.fillText('SIETE.ZERO',w-fs*.7,h-fs*.6);c.toBlob(b=>b?res(new File([b],'siete-zero-'+pad(i)+'.jpg',{type:'image/jpeg'})):rej(),'image/jpeg',.88)};im.onerror=()=>{delete shareCache[i];rej()};im.src=FULL[i]})}
+const szToast=m=>{const t=$('sztoast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),4200)};
+function szDownload(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);szToast('Se descargó la foto, lista para subirla a Facebook o Instagram. Desde el celular se comparte directo.')}
+const CAN_FILES=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.jpg',{type:'image/jpeg'})]}))}catch(e){return false}})();
+const LSH_LABEL=CAN_FILES?'Compartir':'Descargar';if(!CAN_FILES){$('lsh').setAttribute('aria-label','Descargar foto');$('lsh').querySelector('svg').style.transform='rotate(180deg)'}
+let shReady=null;
+function shState(i){shReady=null;$('lsh').classList.add('wait');$('lshT').textContent='Preparando…';shareFile(i).then(f=>{if(i===cur){shReady=f;$('lsh').classList.remove('wait');$('lshT').textContent=LSH_LABEL}}).catch(()=>{if(i===cur){$('lshT').textContent='Reintentar';$('lsh').classList.remove('wait')}})}
+$('lsh').onclick=async e=>{e.stopPropagation();
+ if(!shReady){if($('lshT').textContent==='Reintentar'){shState(cur);return}szToast('Un momento, estamos preparando la foto…');return}
+ const f=shReady,d={files:[f],title:CFG.title,text:CFG.title+' · SIETE.ZERO'};
+ if(CAN_FILES&&navigator.canShare(d)){try{await navigator.share(d)}catch(err){if(err.name!=='AbortError')szDownload(f)}}else szDownload(f)};
+const _showLb=showLb;showLb=function(){_showLb();shState(cur)};
+$('lx').onclick=()=>$('lb').classList.remove('on');
+$('lp').onclick=()=>step(-1);$('ln').onclick=()=>step(1);
+$('ls').onclick=()=>tog(cur);
+addEventListener('keydown',e=>{if($('lb').classList.contains('on')){if(e.key==='Escape')$('lb').classList.remove('on');if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}else if(e.key==='Escape')$('dr').classList.remove('on')});
+let tx=0;
+$('lb').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('lb').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)step(d<0?1:-1)});
+$('all').innerHTML='<option value="">Aplicar a todas las fotos…</option>'+Object.entries(CFG.prods).map(([id,p])=>'<option value="'+id+'">'+p.n+'</option>').join('');
+$('all').onchange=e=>{if(!e.target.value)return;Object.values(sel).forEach(s=>{s.prod=e.target.value});lastProd=e.target.value;save();paint();drawer();e.target.value=''};
+function summary(){
+ let t=0;
+ const ls=keys().map(i=>{const s=sel[i],P=CFG.prods[s.prod];t+=price(s);return '• Foto '+pad(i)+': '+P.n+(P.print&&s.qty>1?' ×'+s.qty:'')+' ('+money(price(s))+')'});
+ const nm=$('nm').value.trim();
+ const txt='Pedido · '+CFG.title+'\n'+(nm?'Nombre: '+nm+'\n':'')+ls.join('\n')+'\nTotal: '+money(t)+' MXN';
+ $('tot').textContent=money(t);$('ord').value=txt;
+ const w=$('wa');w.href=CFG.whatsapp?'https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent(txt):'#';
+ w.style.opacity=CFG.whatsapp?1:.4;
+}
+function drawer(){
+ const L=$('rows');L.innerHTML='';
+ keys().forEach(i=>{
+  const s=sel[i],P=CFG.prods[s.prod],r=document.createElement('div');r.className='row';
+  r.innerHTML='<img alt=""><div><span class="mono">Foto '+pad(i)+'</span><select>'+Object.entries(CFG.prods).map(([id,p])=>'<option value="'+id+'"'+(id===s.prod?' selected':'')+'>'+p.n+' — '+money(p.p)+'</option>').join('')+'</select>'+(P.print?'<div class="q"><button>−</button><span>'+s.qty+'</span><button>+</button></div>':'')+'</div><div class="pr"><b>'+money(price(s))+'</b><br><button class="mono">Quitar</button></div>';
+  r.querySelector('img').src=IMGS[i];
+  r.querySelector('select').onchange=e=>{s.prod=e.target.value;lastProd=s.prod;save();paint();drawer()};
+  const b=r.querySelectorAll('.q button');
+  if(b.length){b[0].onclick=()=>{s.qty=Math.max(1,s.qty-1);save();paint();drawer()};b[1].onclick=()=>{s.qty++;save();paint();drawer()}}
+  r.querySelector('.pr button').onclick=()=>{delete sel[i];save();paint();if(keys().length)drawer();else $('dr').classList.remove('on')};
+  L.appendChild(r)});
+ summary();
+}
+$('ob').onclick=()=>{$('dr').classList.add('on');drawer()};
+$('dx').onclick=()=>$('dr').classList.remove('on');
+$('dr').onclick=e=>{if(e.target===$('dr'))$('dr').classList.remove('on')};
+$('nm').oninput=summary;
+$('wa').onclick=e=>{if(!CFG.whatsapp){e.preventDefault();$('ord').select()}};
+$('cp').onclick=async()=>{$('ord').select();try{await navigator.clipboard.writeText($('ord').value)}catch(e){try{document.execCommand('copy')}catch(_){}}$('cp').textContent='¡Copiado!';setTimeout(()=>$('cp').textContent='Copiar pedido',1800)};
+paint();
+</script></body></html>

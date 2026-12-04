@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reel · Portafolio — SIETE.ZERO</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;800;900&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--fg:#f2efe8;--mut:#8a8780;--acc:#ff3b1f;color-scheme:dark}*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:Archivo,Helvetica,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 4vw 40px}
+a{color:inherit;text-decoration:none}.mono{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+header{width:100%;max-width:900px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 14px}
+.tb{border:1px solid var(--fg);padding:10px 16px;font:800 12px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:none;color:var(--fg);cursor:pointer;white-space:nowrap}.tb:hover{background:var(--fg);color:#0a0a0a}
+.tb.p{background:var(--acc);border-color:var(--acc);color:#0a0a0a}
+video{width:min(100%,calc((100vh - 190px)*9/16));max-height:calc(100vh - 190px);aspect-ratio:9/16;background:#000;display:block;margin:6px auto 0}
+.bt{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}h1{font-weight:900;font-size:clamp(22px,4vw,34px);letter-spacing:-.03em;text-transform:uppercase;text-align:center;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);max-width:90vw;background:var(--fg);color:#0a0a0a;padding:11px 16px;font-weight:800;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}#toast.on{opacity:1}
+</style></head><body>
+<header><a class="tb" href="../">&larr; Galería</a><span class="mono">Reel · Julissa Macias</span></header>
+<video id="v" src="reel.mp4" poster="../t/002.jpg" controls playsinline muted loop preload="metadata"></video>
+<h1>Portafolio</h1><p class="mono" style="margin-top:6px">Fotografía: Julissa Macias</p>
+<div class="bt"><button class="tb p" id="sh">Compartir reel</button><a class="tb" href="reel.mp4" download="siete-zero-reel.mp4">Descargar</a></div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id),toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),4200)};
+$('sh').onclick=async()=>{
+ try{const r=await fetch('reel.mp4'),b=await r.blob(),f=new File([b],'siete-zero-reel.mp4',{type:'video/mp4'}),d={files:[f],title:document.title,text:'Portafolio · SIETE.ZERO'};
+  if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch(e){}return}
+  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('En esta computadora no se puede publicar directo. Se descargó el video listo para subirlo.')
+ }catch(e){toast('No se pudo preparar el video')}};
+</script></body></html>
