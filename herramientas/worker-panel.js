@@ -122,8 +122,8 @@ async function init(env) {
     env.DB.prepare(`INSERT OR IGNORE INTO fotografos (slug, nombre, rol, activo, creado) VALUES (?, ?, 'admin', 1, ?)`).bind(adminUsuario(env), adminNombre(env), ahora()),
   ]);
   // Etapa 2: columna para ocultar fotos sueltas (se agrega una sola vez)
-  const col = await env.DB.prepare(`SELECT COUNT(*) AS n FROM pragma_table_info('fotos') WHERE name = 'oculta'`).first();
-  if (!col || !col.n) { try { await env.DB.prepare('ALTER TABLE fotos ADD COLUMN oculta INTEGER NOT NULL DEFAULT 0').run(); } catch (e) {} }
+  try { await env.DB.prepare('SELECT oculta FROM fotos LIMIT 1').first(); }
+  catch (e) { try { await env.DB.prepare('ALTER TABLE fotos ADD COLUMN oculta INTEGER NOT NULL DEFAULT 0').run(); } catch (e2) {} }
   listo = true;
 }
 const anotar = (env, quien, accion, detalle = '') =>
