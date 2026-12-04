@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIETE.ZERO — Team</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;800;900&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--fg:#f2efe8;--mut:#8a8780;--acc:#ff3b1f;--line:#26241f;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:Archivo,Helvetica,Arial,sans-serif;overflow-x:hidden;min-height:100vh}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'Space Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.home{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:4vw;z-index:40;display:flex;align-items:center;gap:10px;background:rgba(10,10,10,.82);border:1px solid var(--fg);padding:10px 16px;font-weight:900;letter-spacing:-.01em;backdrop-filter:blur(6px);transition:background .25s,color .25s}
+.home:hover{background:var(--fg);color:#0a0a0a}
+header{padding:110px 4vw 28px}
+h1{font-weight:900;font-size:clamp(48px,12vw,180px);letter-spacing:-.05em;line-height:.85;text-transform:uppercase}
+.sub{margin-top:22px;color:var(--mut);max-width:560px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:30px}
+.card{position:relative;background:var(--bg);min-height:440px;padding:26px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:background .35s,color .35s}
+.card .ini{position:absolute;right:-.04em;top:-.1em;font-weight:900;font-size:clamp(160px,26vw,300px);letter-spacing:-.06em;line-height:1;color:var(--c);opacity:.22;transition:opacity .35s,transform .5s}
+.card:hover{background:var(--c);color:#0a0a0a}
+.card:hover .ini{opacity:.35;color:#0a0a0a;transform:scale(1.04)}
+.card h2{position:relative;font-weight:900;font-size:clamp(30px,4vw,48px);letter-spacing:-.03em;line-height:.95;text-transform:uppercase}
+.card .go{position:relative;display:flex;justify-content:space-between;align-items:center}
+.card .ar{font-size:26px}
+.empty{margin:30px 4vw;padding:48px 24px;border:1px dashed var(--line);color:var(--mut);line-height:1.6;text-align:center}
+.back{display:inline-block;margin:0 4vw 90px;border:1px solid var(--fg);padding:13px 22px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.back:hover{background:var(--fg);color:#0a0a0a}
+footer{padding:30px 4vw;border-top:1px solid var(--line);color:var(--mut)}
+@media(max-width:600px){header{padding-top:96px}.card{min-height:320px}}
+</style></head><body>
+<a class="home" href="../">&larr; SIETE.ZERO</a>
+<header><div class="mono" style="color:var(--mut)">Fotógrafos</div><h1>Team</h1><p class="sub">Las personas detrás de la cámara. Entra al perfil de cada fotógrafo para ver sus galerías de eventos.</p></header>
+<main class="grid">
+<a class="card" href="alessandro-basoni/" style="--c:#ff3b1f"><span class="ini">AB</span><span class="mono" style="position:relative">Fotógrafo</span><div class="go"><h2>Alessandro<br>Basoni</h2><span class="ar">&rarr;</span></div></a>
+<a class="card" href="julissa-macias/" style="--c:#e8c547"><span class="ini">JM</span><span class="mono" style="position:relative">Fotógrafo</span><div class="go"><h2>Julissa<br>Macias</h2><span class="ar">&rarr;</span></div></a>
+<a class="card" href="arturo-mena/" style="--c:#4fc3a1"><span class="ini">AM</span><span class="mono" style="position:relative">Fotógrafo</span><div class="go"><h2>Arturo<br>Mena</h2><span class="ar">&rarr;</span></div></a>
+</main>
+<footer class="mono">SIETE.ZERO · Team</footer>
+</body></html>

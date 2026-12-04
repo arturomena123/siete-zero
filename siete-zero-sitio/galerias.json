@@ -1,0 +1,20 @@
+[
+ {
+  "id": "portafolio-alessandro-basoni",
+  "titulo": "Portafolio",
+  "fotografo": "alessandro-basoni",
+  "fecha": "",
+  "fotos": 82,
+  "url": "galerias/portafolio/",
+  "portada": "galerias/portafolio/t/001.jpg"
+ },
+ {
+  "id": "portafolio-julissa-macias",
+  "titulo": "Portafolio",
+  "fotografo": "julissa-macias",
+  "fecha": "",
+  "fotos": 65,
+  "url": "galerias/portafolio-julissa-macias/",
+  "portada": "galerias/portafolio-julissa-macias/t/001.jpg"
+ }
+]

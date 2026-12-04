@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIETE.ZERO — Alessandro Basoni</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;800;900&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--fg:#f2efe8;--mut:#8a8780;--acc:#ff3b1f;--line:#26241f;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:Archivo,Helvetica,Arial,sans-serif;overflow-x:hidden;min-height:100vh}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'Space Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.home{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:4vw;z-index:40;display:flex;align-items:center;gap:10px;background:rgba(10,10,10,.82);border:1px solid var(--fg);padding:10px 16px;font-weight:900;letter-spacing:-.01em;backdrop-filter:blur(6px);transition:background .25s,color .25s}
+.home:hover{background:var(--fg);color:#0a0a0a}
+header{padding:110px 4vw 28px}
+h1{font-weight:900;font-size:clamp(48px,12vw,180px);letter-spacing:-.05em;line-height:.85;text-transform:uppercase}
+.sub{margin-top:22px;color:var(--mut);max-width:560px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:30px}
+.card{position:relative;background:var(--bg);min-height:440px;padding:26px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:background .35s,color .35s}
+.card .ini{position:absolute;right:-.04em;top:-.1em;font-weight:900;font-size:clamp(160px,26vw,300px);letter-spacing:-.06em;line-height:1;color:var(--c);opacity:.22;transition:opacity .35s,transform .5s}
+.card:hover{background:var(--c);color:#0a0a0a}
+.card:hover .ini{opacity:.35;color:#0a0a0a;transform:scale(1.04)}
+.card h2{position:relative;font-weight:900;font-size:clamp(30px,4vw,48px);letter-spacing:-.03em;line-height:.95;text-transform:uppercase}
+.card .go{position:relative;display:flex;justify-content:space-between;align-items:center}
+.card .ar{font-size:26px}
+.empty{margin:30px 4vw;padding:48px 24px;border:1px dashed var(--line);color:var(--mut);line-height:1.6;text-align:center}
+.back{display:inline-block;margin:0 4vw 90px;border:1px solid var(--fg);padding:13px 22px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.back:hover{background:var(--fg);color:#0a0a0a}
+footer{padding:30px 4vw;border-top:1px solid var(--line);color:var(--mut)}
+@media(max-width:600px){header{padding-top:96px}.card{min-height:320px}}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;padding:0 4vw;margin-bottom:40px}
+.gc{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#161513}
+.gc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.gc:hover img{transform:scale(1.05)}
+.gc::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(10,10,10,.9))}
+.gc div{position:absolute;left:16px;right:16px;bottom:14px;z-index:1}
+.gc h3{font-weight:900;font-size:28px;letter-spacing:-.03em;text-transform:uppercase;line-height:1}
+.gc span{color:var(--mut)}
+.lbl{padding:0 4vw 14px;color:var(--mut)}
+</style></head><body>
+<a class="home" href="../../">&larr; SIETE.ZERO</a>
+<header><div class="mono" style="color:#ff3b1f">Fotógrafo · Team</div><h1>Alessandro<br>Basoni</h1></header>
+<div class="lbl mono">Galerías</div>
+<div class="gal" id="gal"></div>
+<div class="empty" id="emp" style="display:none">Las galerías de Alessandro Basoni aparecerán aquí muy pronto.</div>
+<script>
+fetch('../../galerias.json').then(r=>r.json()).then(a=>{
+ const l=a.filter(x=>x.fotografo==='alessandro-basoni'),g=document.getElementById('gal');
+ if(!l.length){document.getElementById('emp').style.display='block';return}
+ l.forEach(x=>{const e=document.createElement('a');e.className='gc';e.href='../../'+x.url;
+  e.innerHTML='<img alt="" loading="lazy"><div><h3></h3><span class="mono"></span></div>';
+  e.querySelector('img').src='../../'+x.portada;e.querySelector('h3').textContent=x.titulo;
+  e.querySelector('span').textContent=x.fotos+' fotos'+(x.fecha?' · '+x.fecha:'');g.appendChild(e)})
+}).catch(()=>{document.getElementById('emp').style.display='block'});
+</script>
+<a class="back mono" href="../">&larr; Todo el team</a>
+<footer class="mono">SIETE.ZERO · Team</footer>
+</body></html>

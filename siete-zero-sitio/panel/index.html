@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel — SIETE.ZERO</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--fg:#f2efe8;--mut:#8a8780;--acc:#ff3b1f;--ok:#4fc3a1;--line:#26241f;--card:#121211;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:Archivo,Helvetica,Arial,sans-serif;min-height:100vh;padding:0 4vw 80px}
+a{color:inherit}button,input,select,textarea{font:inherit}
+.mono{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) 0 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header b{font-weight:900;font-size:20px;letter-spacing:-.02em}
+.tb{border:1px solid var(--fg);padding:9px 14px;font:800 12px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:none;color:var(--fg);cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block}
+.tb:hover{background:var(--fg);color:#0a0a0a}.tb.p{background:var(--acc);border-color:var(--acc);color:#0a0a0a}.tb.p:hover{filter:brightness(1.1)}
+.tb[disabled]{opacity:.35;pointer-events:none}.tb.sm{padding:7px 10px;font-size:11px}.tb.dz{border-color:#ff6b55;color:#ff6b55}.tb.dz:hover{background:#ff6b55;color:#0a0a0a}
+h1{font-weight:900;font-size:clamp(36px,7vw,72px);letter-spacing:-.05em;line-height:.9;text-transform:uppercase;margin:26px 0 8px}
+h2{font-weight:900;font-size:22px;letter-spacing:-.02em;text-transform:uppercase;margin:28px 0 12px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+nav.tabs .tb.on{background:var(--fg);color:#0a0a0a}
+.badge{display:inline-block;min-width:18px;padding:1px 6px;margin-left:6px;background:var(--acc);color:#0a0a0a;font-weight:900;font-size:11px;text-align:center}
+label.f{display:block;margin:14px 0 6px}
+input.i,select.i,textarea.i{width:100%;background:#141414;border:1px solid var(--line);color:var(--fg);padding:12px 13px;font-size:16px;border-radius:0}
+input.i:focus,select.i:focus,textarea.i:focus{outline:none;border-color:var(--acc)}
+textarea.i{min-height:80px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:640px){.row2{grid-template-columns:1fr}}
+.err{color:#ff6b55;margin-top:10px;min-height:1.4em}
+.box{background:var(--card);border:1px solid var(--line);padding:20px}
+#login{max-width:420px;margin:10vh auto 0}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.gc{background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;color:var(--fg);padding:0;display:flex;flex-direction:column}
+.gc:hover{border-color:var(--fg)}
+.gc .im{aspect-ratio:4/3;background:#1b1a17 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.gc .tx{padding:12px 14px 14px}.gc h3{font-weight:800;font-size:17px;margin:6px 0 4px}
+.est{display:inline-block;padding:2px 8px;border:1px solid currentColor;font-size:10px}
+.est.borrador{color:#e8c547}.est.publicada{color:var(--ok)}.est.retirada{color:#ff6b55}.est.archivada{color:var(--mut)}
+.drop{display:block;border:2px dashed var(--line);padding:34px 18px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;margin-top:14px}
+.drop.on,.drop:hover{border-color:var(--acc);background:#16100e}
+.drop b{display:block;font-size:20px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:6px}
+.prog{height:8px;background:#1d1c19;margin-top:12px;overflow:hidden;display:none}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:16px}
+.ft{position:relative;aspect-ratio:1;background:#1b1a17 center/cover no-repeat}
+.ft .n{position:absolute;left:4px;top:4px;background:rgba(0,0,0,.65);padding:1px 6px;font:700 11px 'Space Mono',monospace}
+.ft button{position:absolute;width:30px;height:30px;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:15px;display:grid;place-items:center}
+.ft .st{right:36px;bottom:4px}.ft .st.on{background:var(--acc);color:#0a0a0a}.ft .dl{right:4px;bottom:4px}
+.ft.subiendo{opacity:.45}.ft.fallo{outline:2px solid #ff6b55}
+.meter{height:18px;background:#1d1c19;margin:12px 0 6px;position:relative}.meter i{display:block;height:100%;background:var(--ok)}.meter i.alto{background:#e8c547}.meter i.lleno{background:#ff6b55}
+table.t{width:100%;border-collapse:collapse;margin-top:10px}table.t th,table.t td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t th{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:400}
+@media(max-width:700px){table.t .hm{display:none}}
+.list{display:grid;gap:10px;margin-top:10px}
+.m{background:var(--card);border:1px solid var(--line);padding:16px;display:grid;grid-template-columns:auto 1fr;gap:14px}.m.nuevo{border-left:3px solid var(--acc)}
+.m input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);margin-top:2px}
+.m h3{font-weight:800;font-size:18px;margin-bottom:4px}.m .meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.m .tag{border:1px solid var(--line);padding:2px 8px}
+.m p.txt{line-height:1.55;white-space:pre-wrap;word-break:break-word;color:#dcd8cf}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.empty{border:1px dashed var(--line);padding:40px 20px;text-align:center;color:var(--mut);line-height:1.6}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:20;padding:5vw}.modal.on{display:flex}
+.modal .box{max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.modal li{margin:10px 0 10px 18px;line-height:1.5;color:#dcd8cf}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);max-width:90vw;background:var(--fg);color:#0a0a0a;padding:11px 16px;font-weight:800;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;z-index:30}#toast.on{opacity:1}
+[hidden]{display:none!important}
+</style></head><body>
+<header><b>SIETE.ZERO</b><span class="mono" id="quien">Panel</span><span id="hdr" hidden style="display:inline-flex;gap:8px"><a class="tb sm" href="/" target="_blank" rel="noopener">Ver sitio ↗</a><button class="tb sm" id="salir">Salir</button></span></header>
+
+<section id="login">
+<p class="mono" style="color:var(--acc)">Acceso para el equipo</p>
+<h1 style="margin-top:10px">Panel</h1>
+<form id="lf" autocomplete="on">
+<label class="f mono" for="lu">Usuario</label><input class="i" id="lu" autocomplete="username" placeholder="Tu nombre, ej. alessandro" autocapitalize="none" required>
+<label class="f mono" for="lp">Contraseña</label><input class="i" id="lp" type="password" autocomplete="current-password" required>
+<label class="mono" style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:14px"><input type="checkbox" id="rec"> Recordarme en este dispositivo</label>
+<button class="tb p" style="margin-top:18px;width:100%;padding:14px" type="submit">Entrar</button></form>
+<p class="err mono" id="le"></p>
+</section>
+
+<main id="app" hidden>
+<nav class="tabs" id="tabs"></nav>
+
+<!-- Mis galerías / todas -->
+<section data-v="galerias">
+<h1 id="gtit">Mis galerías</h1>
+<p class="mono" id="gsub">Crea una galería, sube tus fotos y elige la portada.</p>
+<div class="acts"><button class="tb p" id="nueva">+ Nueva galería</button></div>
+<div class="gl" id="glist"></div>
+</section>
+
+<!-- Editor de galería -->
+<section data-v="editor">
+<div class="acts" style="margin-top:22px"><button class="tb sm" id="volver">← Volver</button><span class="est" id="eest"></span><span class="mono" id="emeta"></span></div>
+<h1 id="etit">Nueva galería</h1>
+<form id="gf" class="box" style="margin-top:14px">
+<div id="fsel" hidden><label class="f mono" for="gfo">Fotógrafo (quién tomó las fotos)</label><select class="i" id="gfo"></select></div>
+<label class="f mono" for="gti">Evento o partido *</label><input class="i" id="gti" maxlength="120" required placeholder="Ej. Pumas vs Tigres — Jornada 8">
+<div class="row2"><div><label class="f mono" for="gfe">Fecha *</label><input class="i" id="gfe" type="date" required></div>
+<div><label class="f mono" for="gca">Categoría</label><select class="i" id="gca"><option>Deportes</option><option>Social</option><option>Cultural</option><option>Comercial</option><option>Portafolio</option><option>Otro</option></select></div></div>
+<label class="f mono" for="glu">Lugar</label><input class="i" id="glu" maxlength="120" placeholder="Ej. Estadio Alfonso Lastras, San Luis Potosí">
+<label class="f mono" for="gpa">Participantes o equipos</label><input class="i" id="gpa" maxlength="400" placeholder="Ej. Pumas, Tigres">
+<label class="f mono" for="gde">Descripción (opcional)</label><textarea class="i" id="gde" maxlength="600"></textarea>
+<div class="acts"><button class="tb p" type="submit" id="gsave">Crear galería y subir fotos →</button><span class="mono" id="gmsg"></span></div>
+</form>
+<div id="fotos" hidden>
+<h2>Fotos</h2>
+<p class="mono">Sube las copias para web que exportaste de Lightroom (JPEG, lado largo ~2400 px). El panel las reduce y les pone la firma de <span id="firmaN"></span>. Toca ★ para elegir la portada.</p>
+<label class="drop" id="drop"><input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple hidden><b>Arrastra tus fotos aquí</b><span class="mono">o toca para elegirlas · se ordenan por nombre de archivo</span></label>
+<div class="prog" id="prog"><i></i></div><p class="mono" id="pmsg" style="margin-top:8px"></p>
+<div class="fg" id="fgrid"></div>
+<h2>Publicar</h2>
+<div class="box"><p style="line-height:1.55;color:#dcd8cf">Publicar la galería en el sitio (página, photobook, hoja de 6 fotos y aparición en Team) llega en la <b>etapa 2</b>. Por ahora la galería queda guardada como borrador con todas sus fotos.</p>
+<div class="acts"><button class="tb" disabled>Publicar en el sitio</button><span style="flex:1"></span><button class="tb sm dz" id="gdel">Borrar galería</button></div></div>
+</div>
+</section>
+
+<!-- Bandeja -->
+<section data-v="bandeja">
+<h1>Bandeja</h1>
+<p class="mono">Mensajes del formulario de Contacto.</p>
+<nav class="tabs" style="margin:16px 0 10px"><button class="tb on" data-b="pendiente">Pendientes<span class="badge" id="np">0</span></button><button class="tb" data-b="atendido">Atendidos <span id="na">0</span></button><button class="tb sm" id="brf">↻ Actualizar</button></nav>
+<div class="acts"><label class="mono" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="ball"> Todos</label>
+<button class="tb sm" id="bm" disabled>Marcar atendidos</button><button class="tb sm" id="bp" disabled hidden>Volver a pendientes</button><button class="tb sm" id="bb" disabled>Borrar</button><span style="flex:1"></span><button class="tb sm" id="blim" hidden>Limpiar atendidos de +6 meses</button></div>
+<div class="list" id="blist"></div>
+</section>
+
+<!-- Fotógrafos -->
+<section data-v="fotografos">
+<h1>Fotógrafos</h1>
+<p class="mono">Crea las cuentas del equipo. Cada quien entra con su usuario y contraseña y solo ve sus galerías.</p>
+<table class="t"><thead><tr><th>Nombre</th><th class="hm">Usuario</th><th>Galerías</th><th class="hm">Espacio</th><th>Estado</th><th></th></tr></thead><tbody id="ftab"></tbody></table>
+<h2>Agregar fotógrafo</h2>
+<form id="ff" class="box"><div class="row2"><div><label class="f mono" for="fn">Nombre completo</label><input class="i" id="fn" maxlength="80" required placeholder="Ej. Julissa Macias"></div>
+<div><label class="f mono" for="fc">Contraseña (mín. 8)</label><input class="i" id="fc" minlength="8" required autocomplete="new-password"></div></div>
+<p class="mono" id="fu" style="margin-top:10px"></p>
+<div class="acts"><button class="tb sm" type="button" id="fgen">Generar contraseña</button><button class="tb p" type="submit">Crear cuenta</button></div>
+<p class="mono" style="margin-top:12px;line-height:1.6">Comparte el usuario y la contraseña con el fotógrafo por un medio privado. Si la olvida, aquí le pones una nueva.</p></form>
+</section>
+
+<!-- Espacio -->
+<section data-v="espacio">
+<h1>Espacio</h1>
+<p class="mono">Almacenamiento de fotos en Cloudflare R2 (10 GB gratis). Las subidas se bloquean al llegar al límite configurado.</p>
+<div class="box" style="margin-top:16px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b id="eus" style="font-size:22px">—</b><span class="mono" id="elim"></span></div>
+<div class="meter"><i id="ebar"></i></div><p class="mono" id="eest2"></p></div>
+<div class="box" style="margin-top:12px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b id="lus">—</b><span class="mono" id="llim"></span></div><div class="meter"><i id="lbar"></i></div><p class="mono">Fotos que los visitantes cargan desde el almacenamiento este mes (las que salen del caché no cuentan).</p></div>
+<div class="box" style="margin-top:12px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b id="sus">—</b><span class="mono" id="slim"></span></div><div class="meter"><i id="sbar"></i></div><p class="mono">Archivos subidos este mes (cada foto son 2: versión web y miniatura).</p></div>
+<p class="mono" style="margin-top:14px;line-height:1.7">Blindaje: al llegar a cualquiera de los topes, el sistema se detiene en lugar de generar cobros. Solo tú puedes subir un tope, cambiándolo en Cloudflare (LIMITE_GB, TOPE_LECTURAS_MES, TOPE_ESCRITURAS_MES).</p>
+<table class="t"><thead><tr><th>Fotógrafo</th><th>Galerías</th><th>Espacio</th></tr></thead><tbody id="etab"></tbody></table>
+</section>
+</main>
+
+<div class="modal" id="reglas"><div class="box">
+<p class="mono" style="color:var(--acc)">Antes de empezar</p><h2 style="margin-top:8px">Reglas para publicar</h2>
+<ul style="padding:0"><li>Las fotos que subo son mías y tengo derecho a publicarlas.</li>
+<li>Las personas que aparecen saben que se publicarán, y en el caso de menores de edad cuento con el permiso de su madre, padre o tutor (o del equipo, escuela u organizador del evento).</li>
+<li>No subiré fotos ofensivas, íntimas o que pongan en riesgo a alguien.</li>
+<li>Siete Zero puede retirar una galería o una foto en cualquier momento, por ejemplo si alguien lo solicita.</li></ul>
+<label class="mono" style="display:flex;gap:8px;align-items:center;margin-top:16px;cursor:pointer"><input type="checkbox" id="racc"> Leí y acepto</label>
+<div class="acts"><button class="tb p" id="rok" disabled>Continuar</button></div></div></div>
+<div id="toast"></div>
+
+<script>
+const API='https://api.sietecero.com';
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),3800)};
+const fmtB=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':b>=1e6?(b/1e6).toFixed(1)+' MB':Math.round(b/1e3)+' KB';
+const fmtF=s=>s?new Date(s+(s.length===10?'T12:00':'')).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):'';
+const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const store={get(){try{return sessionStorage.getItem('szt')||localStorage.getItem('szt')||''}catch(e){return ''}},set(t,r){try{(r?localStorage:sessionStorage).setItem('szt',t)}catch(e){}},clear(){try{sessionStorage.removeItem('szt');localStorage.removeItem('szt');sessionStorage.removeItem('szp');localStorage.removeItem('szp')}catch(e){}}};
+let TOK='',YO=null,VISTA='galerias',TODAS=false,G=null,FOTOS=[],FOTOGRAFOS=[];
+
+async function api(path,opt={}){const h={'Authorization':'Bearer '+TOK};let body=opt.body;
+ if(body&&!(body instanceof Blob)){h['Content-Type']='application/json';body=JSON.stringify(body)}else if(body)h['Content-Type']='image/jpeg';
+ const r=await fetch(API+path,{method:opt.method||(body?'POST':'GET'),headers:h,body});const j=await r.json().catch(()=>({ok:false,error:'Respuesta inválida del servidor'}));
+ if(r.status===401&&path!=='/auth/login'){salir(true);throw new Error('401')}if(!j.ok){const e=new Error(j.error||'Error');e.status=r.status;throw e}return j}
+
+// ---------- entrar / salir ----------
+$('lf').onsubmit=async e=>{e.preventDefault();$('le').textContent='Revisando…';
+ try{const j=await api('/auth/login',{body:{usuario:$('lu').value,clave:$('lp').value}});TOK=j.token;store.set(TOK,$('rec').checked);$('lp').value='';$('le').textContent='';arrancar(j.yo)}
+ catch(err){$('le').textContent=err.message==='401'?'Usuario o contraseña incorrectos.':err.message}};
+async function salir(expirada){if(!expirada&&TOK)api('/auth/salir',{body:{}}).catch(()=>{});TOK='';YO=null;store.clear();$('app').hidden=true;$('hdr').hidden=true;$('login').hidden=false;$('quien').textContent='Panel';if(expirada)$('le').textContent='Tu sesión terminó. Vuelve a entrar.'}
+$('salir').onclick=()=>salir(false);
+function arrancar(yo){YO=yo;$('login').hidden=true;$('app').hidden=false;$('hdr').hidden=false;$('quien').textContent=yo.nombre+(yo.rol==='admin'?' · Administrador':'');
+ const T=[['galerias','Mis galerías']];if(yo.rol==='admin')T.push(['todas','Todas las galerías'],['bandeja','Bandeja <span class="badge" id="tbn" hidden>0</span>'],['fotografos','Fotógrafos'],['espacio','Espacio']);
+ $('tabs').innerHTML=T.map(([k,t])=>'<button class="tb" data-t="'+k+'">'+t+'</button>').join('');
+ $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>ir(b.dataset.t));
+ if(!yo.acepto&&yo.rol!=='admin')$('reglas').classList.add('on');
+ ir('galerias');if(yo.rol==='admin')cargarBandeja(true);api('/fotografos').then(j=>FOTOGRAFOS=j.fotografos).catch(()=>{})}
+$('racc').onchange=e=>$('rok').disabled=!e.target.checked;
+$('rok').onclick=async()=>{try{await api('/yo/acepto',{body:{}});YO.acepto=1;$('reglas').classList.remove('on')}catch(e){toast(e.message)}};
+function ir(v){VISTA=v;TODAS=v==='todas';const sec=v==='todas'?'galerias':v;
+ document.querySelectorAll('main>section').forEach(s=>s.hidden=s.dataset.v!==sec);
+ $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===v));
+ if(sec==='galerias')cargarGalerias();if(v==='bandeja')cargarBandeja();if(v==='fotografos')cargarFotografos();if(v==='espacio')cargarEspacio();scrollTo(0,0)}
+
+// ---------- galerías ----------
+async function cargarGalerias(){$('gtit').textContent=TODAS?'Todas las galerías':'Mis galerías';$('gsub').textContent=TODAS?'Galerías de todo el equipo.':'Crea una galería, sube tus fotos y elige la portada.';$('nueva').hidden=TODAS;
+ $('glist').innerHTML='<p class="mono">Cargando…</p>';
+ try{const j=await api('/galerias'+(TODAS?'?todas=1':''));const L=j.galerias;
+  $('glist').innerHTML=L.length?L.map(g=>'<button class="gc" data-id="'+esc(g.id)+'"><div class="im" style="'+(g.fotos?'background-image:url('+API+'/foto/'+esc(g.id)+'/t/'+(g.portada||1)+(g.portada_v?'-'+g.portada_v:'')+'.jpg)':'')+'">'+(g.fotos?'':'<span class="mono">Sin fotos</span>')+'</div><div class="tx"><span class="est '+esc(g.estado)+' mono">'+esc(g.estado)+'</span><h3>'+esc(g.titulo)+'</h3><p class="mono">'+fmtF(g.fecha)+' · '+g.fotos+' fotos · '+fmtB(g.bytes)+(TODAS?'<br>'+esc(g.fotografo_nombre||g.fotografo):'')+'</p></div></button>').join('')
+  :'<div class="empty">'+(TODAS?'Todavía no hay galerías.':'Aún no tienes galerías. Pulsa <b>+ Nueva galería</b> para empezar.')+'</div>';
+  $('glist').querySelectorAll('.gc').forEach(b=>b.onclick=()=>abrir(b.dataset.id))}catch(e){if(e.message!=='401')$('glist').innerHTML='<div class="empty">No se pudo cargar: '+esc(e.message)+'</div>'}}
+$('nueva').onclick=()=>abrir(null);
+$('volver').onclick=()=>ir(TODAS?'todas':'galerias');
+function selFotografos(actual){$('fsel').hidden=YO.rol!=='admin';if(YO.rol!=='admin')return;
+ $('gfo').innerHTML=FOTOGRAFOS.filter(f=>f.activo!==0).map(f=>'<option value="'+esc(f.slug)+'"'+(f.slug===actual?' selected':'')+'>'+esc(f.nombre)+(f.slug===YO.slug?' (yo)':'')+'</option>').join('')}
+async function abrir(id){document.querySelectorAll('main>section').forEach(s=>s.hidden=s.dataset.v!=='editor');scrollTo(0,0);$('gmsg').textContent='';$('pmsg').textContent='';
+ if(!id){G=null;FOTOS=[];$('etit').textContent='Nueva galería';$('eest').hidden=true;$('emeta').textContent='';$('gf').reset();$('gfe').value=new Date().toISOString().slice(0,10);selFotografos(YO.slug);$('gfo').disabled=false;$('gsave').textContent='Crear galería y subir fotos →';$('fotos').hidden=true;$('gti').focus();return}
+ try{const j=await api('/galerias/'+id);G=j.galeria;FOTOS=j.fotos;pintarEditor()}catch(e){if(e.message!=='401'){toast(e.message);ir('galerias')}}}
+function nombreDe(s){const f=FOTOGRAFOS.find(x=>x.slug===s);return f?f.nombre:(s===YO.slug?YO.nombre:s)}
+function pintarEditor(){$('etit').textContent=G.titulo;$('eest').hidden=false;$('eest').className='est mono '+G.estado;$('eest').textContent=G.estado;
+ $('emeta').textContent=nombreDe(G.fotografo)+' · '+G.fotos+' fotos · '+fmtB(G.bytes);
+ $('gti').value=G.titulo;$('gfe').value=G.fecha||'';$('gca').value=G.categoria||'Otro';$('glu').value=G.lugar||'';$('gpa').value=G.participantes||'';$('gde').value=G.descripcion||'';
+ selFotografos(G.fotografo);$('gfo').disabled=true;$('gsave').textContent='Guardar datos';$('fotos').hidden=false;$('firmaN').textContent=nombreDe(G.fotografo);pintarFotos()}
+function pintarFotos(){$('fgrid').innerHTML=FOTOS.map(f=>'<div class="ft" data-n="'+f.n+'" style="background-image:url('+(f.local||API+'/foto/'+G.id+'/t/'+f.n+(f.v?'-'+f.v:'')+'.jpg')+')"><span class="n">'+String(f.n).padStart(3,'0')+'</span>'+(f.local?'':'<button class="st'+(G.portada===f.n?' on':'')+'" title="Usar como portada" data-a="st">★</button><button class="dl" title="Quitar foto" data-a="dl">✕</button>')+'</div>').join('')}
+$('fgrid').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const n=+b.closest('.ft').dataset.n;
+ if(b.dataset.a==='st'){try{await api('/galerias/'+G.id,{method:'PATCH',body:{portada:n}});G.portada=n;pintarFotos();toast('Portada actualizada')}catch(err){toast(err.message)}}
+ if(b.dataset.a==='dl'){if(!confirm('¿Quitar la foto '+String(n).padStart(3,'0')+'?'))return;try{await api('/galerias/'+G.id+'/foto/'+n,{method:'DELETE'});FOTOS=FOTOS.filter(f=>f.n!==n);if(G.portada===n)G.portada=null;G.fotos--;pintarFotos();toast('Foto quitada')}catch(err){toast(err.message)}}};
+$('gf').onsubmit=async e=>{e.preventDefault();const d={titulo:$('gti').value.trim(),fecha:$('gfe').value,categoria:$('gca').value,lugar:$('glu').value.trim(),participantes:$('gpa').value.trim(),descripcion:$('gde').value.trim()};
+ $('gmsg').textContent='Guardando…';try{if(!G){if(YO.rol==='admin')d.fotografo=$('gfo').value;const j=await api('/galerias',{body:d});await abrir(j.id);$('gmsg').textContent='';toast('Galería creada. Ahora sube las fotos.');$('drop').scrollIntoView({behavior:'smooth'})}
+ else{await api('/galerias/'+G.id,{method:'PATCH',body:d});Object.assign(G,d);pintarEditor();$('gmsg').textContent='Guardado ✓'}}catch(err){$('gmsg').textContent=err.message}};
+$('gdel').onclick=async()=>{if(!confirm('¿Borrar la galería "'+G.titulo+'" con sus '+G.fotos+' fotos? No se puede deshacer.'))return;try{await api('/galerias/'+G.id,{method:'DELETE'});toast('Galería borrada');ir(TODAS?'todas':'galerias')}catch(e){toast(e.message)}};
+
+// ---------- procesar y subir fotos (en el navegador) ----------
+function firmar(x,w,h,nombre){const fs=Math.max(8,Math.round(Math.min(w,h)*.0135)),m=Math.round(fs*.9),band=Math.round(fs*2.6);
+ const gr=x.createLinearGradient(0,h-band,0,h);for(let i=0;i<=6;i++){const t=i/6;gr.addColorStop(t,'rgba(0,0,0,'+(45/255*Math.pow(t,1.5)).toFixed(3)+')')}
+ x.fillStyle=gr;x.fillRect(0,h-band,w,band);x.font='600 '+fs+'px Archivo,Helvetica,Arial,sans-serif';x.textBaseline='top';x.fillStyle='rgba(255,255,255,'+(165/255).toFixed(3)+')';
+ x.fillText('© '+nombre+' · Derechos reservados · sietecero.com',m,h-m-fs*1.1)}
+async function leer(file){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('No se pudo leer '+file.name));i.src=URL.createObjectURL(file)})}}
+async function version(bm,lado,q,nombre){const W=bm.width,H=bm.height,k=Math.min(1,lado/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,w,h);firmar(x,w,h,nombre);
+ const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));return {b,w,h}}
+let SUBIENDO=false;
+async function subir(files){if(SUBIENDO)return toast('Espera a que termine la subida actual');
+ files=[...files].filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name));if(!files.length)return toast('Elige archivos JPEG.');
+ files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+ try{await document.fonts.load('600 20px Archivo')}catch(e){}
+ SUBIENDO=true;const nombre=nombreDe(G.fotografo);let n0=FOTOS.reduce((a,f)=>Math.max(a,f.n),0),hechas=0,fallas=0,parar='';
+ const tareas=files.map((f,i)=>({f,n:n0+i+1}));FOTOS=FOTOS.concat(tareas.map(t=>({n:t.n,local:URL.createObjectURL(t.f)})));pintarFotos();
+ $('prog').style.display='block';const avance=()=>{$('prog').firstChild.style.width=(hechas/tareas.length*100)+'%';$('pmsg').textContent='Subiendo '+hechas+' de '+tareas.length+(fallas?' · '+fallas+' con error':'')};avance();
+ const una=async t=>{for(let intento=0;intento<2;intento++){try{const bm=await leer(t.f);const F=await version(bm,1800,.86,nombre),T=await version(bm,700,.8,nombre);if(bm.close)bm.close();
+   await api('/galerias/'+G.id+'/foto/'+t.n+'/f?w='+F.w+'&h='+F.h+'&nombre='+encodeURIComponent(t.f.name),{method:'PUT',body:F.b});
+   await api('/galerias/'+G.id+'/foto/'+t.n+'/t',{method:'PUT',body:T.b});const x=FOTOS.find(f=>f.n===t.n);if(x){URL.revokeObjectURL(x.local);delete x.local;x.ancho=F.w;x.alto=F.h}return}
+  catch(e){if(e.status===507){parar=e.message;return}if(e.message==='401')throw e;if(intento)throw e}}};
+ const cola=tareas.slice();const trabajador=async()=>{while(cola.length&&!parar){const t=cola.shift();try{await una(t)}catch(e){fallas++;const el=document.querySelector('.ft[data-n="'+t.n+'"]');if(el)el.classList.add('fallo')}hechas++;avance()}};
+ try{await Promise.all([trabajador(),trabajador()])}catch(e){}
+ SUBIENDO=false;const j=await api('/galerias/'+G.id).catch(()=>null);if(j){G=j.galeria;FOTOS=j.fotos;pintarEditor()}
+ $('prog').style.display='none';$('pmsg').textContent=parar?parar:(fallas?fallas+' fotos no se pudieron subir. Vuelve a intentarlo con esas.':'Listo: '+(hechas-fallas)+' fotos subidas ✓');}
+$('files').onchange=e=>{subir(e.target.files);e.target.value=''};
+const dz=$('drop');['dragenter','dragover'].forEach(k=>dz.addEventListener(k,e=>{e.preventDefault();dz.classList.add('on')}));['dragleave','drop'].forEach(k=>dz.addEventListener(k,e=>{e.preventDefault();dz.classList.remove('on')}));dz.addEventListener('drop',e=>subir(e.dataTransfer.files));
+addEventListener('beforeunload',e=>{if(SUBIENDO){e.preventDefault();e.returnValue=''}});
+
+// ---------- bandeja ----------
+let BT='pendiente',MSG=[];
+async function cargarBandeja(silencio){try{const j=await api('/admin/mensajes');MSG=j.mensajes||[];pintarBandeja()}catch(e){if(!silencio&&e.message!=='401')toast('Bandeja: '+e.message)}}
+function enlace(c){if(/\S+@\S+\.\S+/.test(c))return '<a href="mailto:'+esc(c)+'">'+esc(c)+'</a>';const n=c.replace(/\D/g,'');if(n.length>=10)return '<a href="https://wa.me/'+(n.length===10?'52'+n:n)+'" target="_blank" rel="noopener">'+esc(c)+' (WhatsApp)</a>';return esc(c)}
+function pintarBandeja(){const P=MSG.filter(m=>m.estado==='pendiente'),A=MSG.filter(m=>m.estado==='atendido');$('np').textContent=P.length;$('na').textContent=A.length;
+ const tb=$('tbn');if(tb){tb.textContent=P.length;tb.hidden=!P.length}document.title=(P.length?'('+P.length+') ':'')+'Panel — SIETE.ZERO';
+ const L=BT==='pendiente'?P:A;$('blim').hidden=!(BT==='atendido'&&A.length);$('bm').hidden=BT!=='pendiente';$('bp').hidden=BT!=='atendido';$('ball').checked=false;
+ $('blist').innerHTML=L.length?L.map(m=>'<article class="m'+(m.estado==='pendiente'?' nuevo':'')+'"><input type="checkbox" class="ck" value="'+esc(m.id)+'"><div><h3>'+esc(m.nombre)+'</h3><div class="meta mono"><span class="tag">'+esc(m.motivo)+'</span><span>'+new Date(m.fecha).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})+'</span><span style="text-transform:none;letter-spacing:0">'+enlace(m.contacto)+'</span></div><p class="txt">'+esc(m.mensaje)+'</p><div class="acts">'+(m.estado==='pendiente'?'<button class="tb sm" data-a="atendido" data-id="'+esc(m.id)+'">✓ Atendido</button>':'<button class="tb sm" data-a="pendiente" data-id="'+esc(m.id)+'">Volver a pendiente</button>')+'<button class="tb sm" data-a="borrar" data-id="'+esc(m.id)+'">Borrar</button></div></div></article>').join('')
+ :'<div class="empty">'+(BT==='pendiente'?'No tienes mensajes pendientes.':'Aún no hay mensajes atendidos.')+'</div>';selB()}
+const idsB=()=>[...document.querySelectorAll('#blist .ck:checked')].map(c=>c.value);function selB(){const n=idsB().length;['bm','bp','bb'].forEach(i=>$(i).disabled=!n)}
+async function accB(a,ids){if(!ids.length)return;if(a==='borrar'&&!confirm(ids.length===1?'¿Borrar este mensaje?':'¿Borrar '+ids.length+' mensajes?'))return;
+ try{if(a==='borrar'){await api('/admin/borrar',{body:{ids}});MSG=MSG.filter(m=>!ids.includes(m.id))}else{await api('/admin/estado',{body:{ids,estado:a}});MSG.forEach(m=>{if(ids.includes(m.id))m.estado=a})}pintarBandeja()}catch(e){if(e.message!=='401')toast(e.message)}}
+$('blist').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)accB(b.dataset.a,[b.dataset.id])});$('blist').addEventListener('change',selB);
+$('ball').onchange=e=>{document.querySelectorAll('#blist .ck').forEach(c=>c.checked=e.target.checked);selB()};
+$('bm').onclick=()=>accB('atendido',idsB());$('bp').onclick=()=>accB('pendiente',idsB());$('bb').onclick=()=>accB('borrar',idsB());$('brf').onclick=()=>cargarBandeja();
+$('blim').onclick=async()=>{if(!confirm('¿Borrar los atendidos con más de 6 meses?'))return;try{const j=await api('/admin/limpiar',{body:{dias:180}});toast('Se borraron '+j.borrados);cargarBandeja()}catch(e){}};
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{BT=b.dataset.b;document.querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('on',x===b));pintarBandeja()});
+setInterval(()=>{if(YO&&YO.rol==='admin'&&document.visibilityState==='visible')cargarBandeja(true)},90000);
+
+// ---------- fotógrafos ----------
+async function cargarFotografos(){try{const j=await api('/fotografos');FOTOGRAFOS=j.fotografos;
+ $('ftab').innerHTML=FOTOGRAFOS.map(f=>'<tr><td><b>'+esc(f.nombre)+'</b>'+(f.rol==='admin'?' <span class="mono">· admin</span>':'')+'</td><td class="hm mono" style="text-transform:none">'+esc(f.slug)+'</td><td>'+f.galerias+'</td><td class="hm">'+fmtB(f.bytes)+'</td><td><span class="est mono '+(f.activo?'publicada':'retirada')+'">'+(f.activo?'Activo':'Desactivado')+'</span>'+(f.acepto||f.rol==='admin'?'':'<br><span class="mono">Sin aceptar reglas</span>')+'</td><td style="text-align:right">'+(f.rol==='admin'?'<span class="mono">Contraseña en Cloudflare</span>':'<button class="tb sm" data-c="'+esc(f.slug)+'" data-n="'+esc(f.nombre)+'">Nueva contraseña</button> <button class="tb sm'+(f.activo?' dz':'')+'" data-x="'+esc(f.slug)+'" data-v="'+(f.activo?0:1)+'">'+(f.activo?'Desactivar':'Activar')+'</button>')+'</td></tr>').join('')}catch(e){if(e.message!=='401')toast(e.message)}}
+$('ftab').onclick=async e=>{const c=e.target.closest('[data-c]'),x=e.target.closest('[data-x]');
+ if(c){const k=prompt('Nueva contraseña para '+c.dataset.n+' (mínimo 8 caracteres):',genClave());if(!k)return;try{await api('/fotografos',{body:{slug:c.dataset.c,nombre:c.dataset.n,clave:k}});toast('Contraseña cambiada. Compártela con '+c.dataset.n)}catch(err){toast(err.message)}}
+ if(x){const act=x.dataset.v==='1';if(!act&&!confirm('¿Desactivar esta cuenta? No podrá entrar al panel. Sus galerías no se borran.'))return;try{await api('/fotografos/activo',{body:{slug:x.dataset.x,activo:act}});cargarFotografos()}catch(err){toast(err.message)}}};
+function genClave(){const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(12));let s='';for(let i=0;i<12;i++){s+=a[r[i]%a.length];if(i===3||i===7)s+='-'}return s}
+$('fgen').onclick=()=>{$('fc').value=genClave();$('fc').type='text'};
+$('fn').oninput=()=>{const s=slug($('fn').value);$('fu').textContent=s?'Usuario: '+s+'  (también puede entrar solo con su primer nombre)':''};
+$('ff').onsubmit=async e=>{e.preventDefault();try{const j=await api('/fotografos',{body:{nombre:$('fn').value.trim(),clave:$('fc').value}});toast('Cuenta creada: '+j.slug);$('ff').reset();$('fu').textContent='';$('fc').type='text';cargarFotografos()}catch(err){toast(err.message)}};
+
+// ---------- espacio ----------
+async function cargarEspacio(){try{const j=await api('/espacio');const pct=j.usado/j.limite*100;$('eus').textContent=fmtB(j.usado)+' usados';$('elim').textContent='Límite: '+fmtB(j.limite);
+ const b=$('ebar');b.style.width=Math.min(100,pct).toFixed(1)+'%';b.className=pct>=100?'lleno':pct>=80?'alto':'';
+ $('eest2').textContent=pct>=100?'Límite alcanzado: las subidas están bloqueadas.':pct>=80?'Atención: pasaste el 80% del límite.':(100-pct).toFixed(0)+'% disponible.';
+ const med=(k,o,txt)=>{const q=o.mes/o.tope*100;$(k+'us').textContent=o.mes.toLocaleString('es-MX')+' '+txt;$(k+'lim').textContent='Tope: '+o.tope.toLocaleString('es-MX')+' · gratis: '+o.gratis.toLocaleString('es-MX');const b=$(k+'bar');b.style.width=Math.min(100,q).toFixed(1)+'%';b.className=q>=100?'lleno':q>=80?'alto':''};
+ if(j.lecturas)med('l',j.lecturas,'lecturas este mes');if(j.escrituras)med('s',j.escrituras,'subidas este mes');
+ $('etab').innerHTML=j.por_fotografo.map(f=>'<tr><td>'+esc(f.nombre)+'</td><td>'+f.galerias+'</td><td>'+fmtB(f.bytes)+'</td></tr>').join('')}catch(e){if(e.message!=='401')toast(e.message)}}
+
+// ---------- inicio ----------
+(async()=>{TOK=store.get();if(!TOK)return;try{const j=await api('/yo');arrancar(j.yo)}catch(e){}})();
+</script></body></html>
