@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hoja carta · Portafolio — SIETE.ZERO</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;800;900&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--fg:#f2efe8;--mut:#8a8780;--acc:#ff3b1f;--line:#26241f;color-scheme:dark}*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:Archivo,Helvetica,Arial,sans-serif;padding:0 4vw 60px}
+a{color:inherit;text-decoration:none}.mono{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 14px;flex-wrap:wrap}
+.tb{border:1px solid var(--fg);padding:10px 16px;font:800 12px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:none;color:var(--fg);cursor:pointer;white-space:nowrap;display:inline-block}.tb:hover{background:var(--fg);color:#0a0a0a}.tb.p{background:var(--acc);border-color:var(--acc);color:#0a0a0a}.tb[disabled]{opacity:.35;pointer-events:none}
+h1{font-weight:900;font-size:clamp(34px,7vw,84px);letter-spacing:-.05em;line-height:.9;text-transform:uppercase;margin:18px 0 10px}
+.sub{color:var(--mut);max-width:600px;line-height:1.5;margin-bottom:22px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}@media(max-width:820px){.wrap{grid-template-columns:1fr}}
+.pv{position:sticky;top:10px}.pv canvas{width:100%;max-width:520px;display:block;margin:0 auto;box-shadow:0 14px 40px rgba(0,0,0,.6);background:#222}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.ctl .tb.on{background:var(--fg);color:#0a0a0a}
+input[type=text]{width:100%;background:#141414;border:1px solid var(--line);color:var(--fg);padding:11px 12px;font:600 14px Archivo;margin:4px 0 10px}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:4px;max-height:420px;overflow:auto;border:1px solid var(--line);padding:4px}
+.gr div{position:relative;aspect-ratio:1;background-size:cover;background-position:center;cursor:pointer;opacity:.55}.gr div.on{opacity:1;outline:3px solid var(--acc);outline-offset:-3px}.gr div i{position:absolute;top:3px;left:3px;background:var(--acc);color:#0a0a0a;font:900 12px Archivo;padding:1px 6px;font-style:normal}
+button.sw{width:44px;height:44px;border:2px solid transparent;border-radius:50%;cursor:pointer;padding:0}button.sw.on{border-color:#f2efe8;box-shadow:0 0 0 2px #0a0a0a inset}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);max-width:90vw;background:var(--fg);color:#0a0a0a;padding:11px 16px;font-weight:800;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}#toast.on{opacity:1}
+</style></head><body>
+<header><a class="tb" href="../">&larr; Galería</a><span class="mono">Hoja carta · Alessandro Basoni</span></header>
+<h1>Tu hoja<br>de 6 fotos</h1>
+<p class="sub">Elige hasta 6 fotos y el diseño. Se acomodan solas en una hoja tamaño carta, sin recortar. Descárgala para imprimir o compártela.</p>
+<div class="wrap"><div class="pv"><canvas id="cv" width="510" height="660"></canvas></div>
+<div><span class="mono">Diseño</span><div class="ctl" id="st"></div>
+<div id="cw" style="display:none"><span class="mono">Color de fondo</span><div class="ctl" id="cs"></div></div>
+<span class="mono">Título</span><input type="text" id="ti" maxlength="40" value="Portafolio">
+<span class="mono">Línea de abajo (nombre, fecha…)</span><input type="text" id="sb" maxlength="48" placeholder="Ej. Familia Pérez · 2026">
+<div class="ctl"><button class="tb p" id="dp" disabled>Descargar PDF</button><button class="tb" id="di" disabled>Descargar imagen</button><button class="tb" id="sh" disabled>Compartir</button></div>
+<span class="mono" id="cnt"></span><div class="gr" id="gr"></div></div></div><div id="toast"></div>
+<script>
+const ID='portafolio-alessandro-basoni',N=82,FOT='Alessandro Basoni',$=id=>document.getElementById(id),pad=i=>String(i+1).padStart(3,'0'),
+toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),4200)};
+let pick=[],style=0,imgs={},col=0;const COLS=[['Rojo','#ff3b1f'],['Amarillo','#e8c547'],['Verde','#4fc3a1'],['Azul','#6f9cff']];
+try{const s=JSON.parse(localStorage.getItem('sz-'+ID)||'{}');pick=Object.keys(s).map(Number).sort((a,b)=>a-b).slice(0,6)}catch(e){}
+const STY=[{n:'Oscuro',bg:'#0a0a0a',fg:'#f2efe8',mu:'#8a8780',ac:'#ff3b1f'},{n:'Papel',bg:'#f2efe8',fg:'#0a0a0a',mu:'#6f6c64',ac:'#ff3b1f'},{n:'Color',bg:null,fg:'#0a0a0a',mu:'#0a0a0acc',ac:'#0a0a0a'}];
+$('st').innerHTML=STY.map((s,i)=>'<button class="tb'+(i?'':' on')+'" data-i="'+i+'">'+s.n+'</button>').join('');
+$('cs').innerHTML=COLS.map((c,i)=>'<button class="sw'+(i?'':' on')+'" data-i="'+i+'" title="'+c[0]+'" aria-label="'+c[0]+'" style="background:'+c[1]+'"></button>').join('');
+$('cs').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=+b.dataset.i;[...$('cs').children].forEach(x=>x.classList.toggle('on',x===b));draw()};
+$('st').onclick=e=>{const b=e.target.closest('button');if(!b)return;style=+b.dataset.i;$('cw').style.display=style===2?'block':'none';[...$('st').children].forEach(x=>x.classList.toggle('on',x===b));draw()};
+$('gr').innerHTML=Array.from({length:N},(_,i)=>'<div data-i="'+i+'" style="background-image:url(../t/'+pad(i)+'.jpg)"></div>').join('');
+$('gr').onclick=e=>{const d=e.target.closest('div[data-i]');if(!d)return;const i=+d.dataset.i,k=pick.indexOf(i);if(k>=0)pick.splice(k,1);else if(pick.length<6)pick.push(i);else toast('Máximo 6 fotos. Quita una para cambiarla.');draw()};
+function load(i){return imgs[i]||(imgs[i]=new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src='../f/'+pad(i)+'.jpg'}))}
+// acomodo sin recortar: busca el árbol de cortes cuya proporción se acerque más al área disponible
+function best(rs,target){const n=rs.length,S=[];for(let m=1;m<(1<<n);m++){let L=[];if((m&(m-1))===0){L=[{r:rs[Math.log2(m)],i:Math.log2(m)}]}else{for(let a=(m-1)&m;a>0;a=(a-1)&m){const b=m^a;if(a<b)continue;for(const x of S[a])for(const y of S[b]){L.push({r:x.r+y.r,o:'h',a:x,b:y});L.push({r:1/(1/x.r+1/y.r),o:'v',a:x,b:y})}}
+ if(L.length>4000){L.sort((p,q)=>p.r-q.r);const f=[];for(const t of L){if(!f.length||Math.abs(Math.log(t.r/f[f.length-1].r))>.004)f.push(t)}L=f}}S[m]=L}
+ let bt=null,bd=1e9;for(const t of S[(1<<n)-1]){const d=Math.abs(Math.log(t.r/target));if(d<bd){bd=d;bt=t}}return bt}
+function place(t,x,y,w,h,g,out){if(t.i!==undefined){out.push({i:t.i,x,y,w,h});return}
+ if(t.o==='h'){const w1=(w-g)*t.a.r/(t.a.r+t.b.r);place(t.a,x,y,w1,h,g,out);place(t.b,x+w1+g,y,w-w1-g,h,g,out)}
+ else{const ia=1/t.a.r,ib=1/t.b.r,h1=(h-g)*ia/(ia+ib);place(t.a,x,y,w,h1,g,out);place(t.b,x,y+h1+g,w,h-h1-g,g,out)}}
+function accent(im){const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let bs=-1,bc=[200,60,40];for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),s=(mx-mn)*(mx>80?1:.3);if(s>bs){bs=s;bc=[d[i],d[i+1],d[i+2]]}}
+ const mx=Math.max(...bc)||1,k=Math.min(1.6,235/mx);return 'rgb('+bc.map(v=>Math.min(255,Math.round(v*k))).join(',')+')'}
+async function render(W,H){const cv=document.createElement('canvas'),x=cv.getContext('2d'),S=W/2550,st=STY[style];cv.width=W;cv.height=H;
+ let bg=st.bg;const L=await Promise.all(pick.map(load));if(!bg)bg=COLS[col][1];
+ x.fillStyle=bg;x.fillRect(0,0,W,H);x.scale(S,S);
+ try{await Promise.race([Promise.all([document.fonts.load('900 100px Archivo'),document.fonts.load('400 30px "Space Mono"')]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+ const M=140,top=430,bot=3300-250,g=34;x.textBaseline='alphabetic';
+ x.fillStyle=st.fg;x.font='400 34px "Space Mono",monospace';x.fillText('SIETE.ZERO',M,M+30);x.textAlign='right';x.fillText('FOTOGRAFÍA · '+FOT.toUpperCase(),2550-M,M+30);x.textAlign='left';
+ let t=($('ti').value||'').toUpperCase(),fs=190;x.font='900 '+fs+'px Archivo,Helvetica,Arial,sans-serif';while(x.measureText(t).width>2550-2*M&&fs>60){fs-=6;x.font='900 '+fs+'px Archivo,Helvetica,Arial,sans-serif'}
+ x.fillText(t,M-6,M+30+fs*.95+30);x.fillStyle=st.ac;x.fillRect(M,top-52,260,10);
+ if(L.length){const tree=best(L.map(i=>i.width/i.height),(2550-2*M)/(bot-top)),o=[];place(tree,M,top,2550-2*M,bot-top,g,o);
+  // el árbol llena el área: centrar si sobra
+  for(const p of o){const im=L[p.i],r=im.width/im.height;let w=p.w,h=p.h,sx=0,sy=0,sw=im.width,sh=im.height;if(w/h>r){sh=sw*h/w;sy=(im.height-sh)/2}else{sw=sh*w/h;sx=(im.width-sw)/2}x.drawImage(im,sx,sy,sw,sh,p.x,p.y,w,h)}}
+ else{x.fillStyle=st.mu;x.font='400 44px "Space Mono",monospace';x.textAlign='center';x.fillText('ELIGE TUS FOTOS',1275,(top+bot)/2);x.textAlign='left'}
+ x.fillStyle=st.fg;x.font='800 64px Archivo,Helvetica,Arial,sans-serif';x.fillText($('sb').value||'',M,3300-120);
+ x.textAlign='right';x.font='400 34px "Space Mono",monospace';x.fillStyle=st.mu;x.fillText('SIETECERO.COM',2550-M,3300-120);x.textAlign='left';return cv}
+let busy=0;async function draw(){[...$('gr').children].forEach(d=>{const k=pick.indexOf(+d.dataset.i);d.classList.toggle('on',k>=0);d.innerHTML=k>=0?'<i>'+(k+1)+'</i>':''});
+ $('cnt').textContent=pick.length+' de 6 fotos';['dp','di','sh'].forEach(i=>$(i).disabled=!pick.length);const my=++busy;try{const c=await render(510,660);if(my!==busy)return;const v=$('cv');v.width=510;v.height=660;v.getContext('2d').drawImage(c,0,0)}catch(e){toast('No se pudo cargar una foto')}}
+$('ti').oninput=$('sb').oninput=()=>draw();
+async function full(){try{return await render(2550,3300)}catch(e){return await render(1700,2200)}}
+const blob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+function dl(b,n){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function pdf(c){const j=new Uint8Array(await (await blob(c,'image/jpeg',.93)).arrayBuffer()),enc=s=>new TextEncoder().encode(s),parts=[],off=[];let len=0;const add=b=>{parts.push(b);len+=b.length};
+ add(enc('%PDF-1.4\n'));const o=(n,body)=>{off[n]=len;add(enc(n+' 0 obj\n'));add(typeof body==='string'?enc(body):body);add(enc('\nendobj\n'))};
+ o(1,'<</Type/Catalog/Pages 2 0 R>>');o(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');o(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>');
+ off[4]=len;add(enc('4 0 obj\n<</Type/XObject/Subtype/Image/Width '+c.width+'/Height '+c.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+j.length+'>>\nstream\n'));add(j);add(enc('\nendstream\nendobj\n'));
+ const cs='q 612 0 0 792 0 0 cm /I Do Q';o(5,'<</Length '+cs.length+'>>\nstream\n'+cs+'\nendstream');
+ const xr=len;add(enc('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(off[n]).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF'));
+ return new Blob(parts,{type:'application/pdf'})}
+$('di').onclick=async()=>{const c=await full();dl(await blob(c,'image/jpeg',.93),'siete-zero-hoja.jpg')};
+$('dp').onclick=async()=>{const c=await full();dl(await pdf(c),'siete-zero-hoja.pdf')};
+$('sh').onclick=async()=>{const c=await full(),b=await blob(c,'image/jpeg',.9),f=new File([b],'siete-zero-hoja.jpg',{type:'image/jpeg'}),d={files:[f],title:'SIETE.ZERO'};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch(e){}return}dl(b,f.name);toast('Se descargó la hoja lista para compartir')};
+draw();
+</script></body></html>

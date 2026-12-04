@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Photobook · Portafolio — SIETE.ZERO</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;800;900&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0a;--fg:#f2efe8;--mut:#8a8780;--acc:#ff3b1f;--gold:#c9a96a;--paper:#f3efe6;--ink:#1c1a16;--ink-mut:#6f6b62;--line:#2a2823;--display:'Cormorant Garamond',Georgia,serif;--sans:Archivo,Helvetica,Arial,sans-serif;--mono:'Space Mono',ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);overflow:hidden;padding:0 max(16px,env(safe-area-inset-left,0px))}
+a{color:inherit;text-decoration:none}
+.app{height:100%;display:flex;flex-direction:column;align-items:center}
+header{width:100%;max-width:1200px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:calc(14px + env(safe-area-inset-top,0px)) 8px}
+header b{font-weight:900;letter-spacing:-.02em;font-size:18px}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.top{display:flex;gap:8px;align-items:center}
+.tb{border:1px solid var(--fg);padding:9px 14px;font:800 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;background:none;color:var(--fg);cursor:pointer}
+.tb:hover{background:var(--fg);color:#0a0a0a}
+#stage{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+#win{position:relative;perspective:2600px}#win.single{overflow:hidden}
+#book{position:absolute;top:0;left:0;transition:transform .9s cubic-bezier(.3,.1,.2,1)}
+.leaf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.1,.2,1)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--paper);color:var(--ink)}
+.face.back{transform:rotateY(180deg)}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none}
+.face.front::after{background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.06) 4%,transparent 9%)}
+.face.back::after{background:linear-gradient(270deg,rgba(0,0,0,.28),rgba(0,0,0,.06) 4%,transparent 9%)}
+#book::before{content:"";position:absolute;inset:0;box-shadow:0 30px 60px -20px rgba(0,0,0,.9);pointer-events:none}
+.pg{position:absolute;inset:0}
+.ph{position:absolute;background:center/cover no-repeat}.full{inset:0}
+.shade{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(0deg,rgba(10,10,10,.85),transparent)}
+.eyebrow{font-family:var(--sans);font-size:max(.36em,10px);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.disp{font-family:var(--display);font-style:italic;font-weight:500;line-height:1}
+.pn{position:absolute;bottom:.55em;font-family:var(--mono);font-size:max(.26em,9px);letter-spacing:.12em;color:var(--ink-mut)}
+.pn.r{right:1.1em}.pn.l{left:1.1em}.pn.lt{color:rgba(242,239,232,.8);text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.5em;height:100%;padding:1.4em}
+.rule{width:2em;height:.05em;background:var(--gold)}.dark{background:#0b0b0a;color:var(--fg)}
+.fi{position:absolute;left:1.6em;right:1.6em;top:50%;transform:translateY(-50%)}
+.fi div.row{display:flex;justify-content:space-between;gap:1em;border-top:1px solid #d9d3c4;padding:.55em 0;font-size:max(.42em,10px)}
+.fi .row span:first-child{color:var(--ink-mut);text-transform:uppercase;letter-spacing:.14em;font-size:.85em}
+.fi .row b{font-weight:800;text-align:right}
+nav{display:flex;align-items:center;gap:18px;padding-block:12px calc(18px + env(safe-area-inset-bottom,0px))}
+.nb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--fg);font-size:20px;cursor:pointer}
+.nb:disabled{opacity:.3;cursor:default}
+.tb{white-space:nowrap}@media(max-width:600px){header>.mono{display:none}}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--fg);color:#0a0a0a;padding:10px 16px;font-weight:800;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+</style></head><body>
+<div class="app"><header><a href="../" class="tb">&larr; Galería</a><span class="mono">Photobook · 82 fotos</span><div class="top"><button class="tb" id="share">Compartir</button></div></header>
+<div id="stage"><div id="win" aria-label="Photobook. Usa las flechas para pasar de página."><div id="book">
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph full" data-bg="../f/001.jpg"></div><div class="shade" style="height:55%"></div><div style="position:absolute;left:1.6em;bottom:1.5em;right:1.6em"><div class="eyebrow">Photobook · SIETE.ZERO</div><div class="disp" style="font-size:2.6em;margin:.12em 0 .18em;color:var(--fg)">Portafolio</div><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:max(.42em,10px);color:#d8d5ce"><span>Alessandro Basoni</span><b style="color:var(--fg);font-weight:900">SIETE.ZERO</b></div></div></div></div><div class="face back"><div class="pg"><div class="fi"><div class="eyebrow" style="color:var(--ink-mut);margin-bottom:.5em">Ficha</div><div class="disp" style="font-size:1.5em;margin-bottom:.5em">Portafolio</div><div class="row"><span>Galería</span><b>Portafolio</b></div><div class="row"><span>Fotógrafo</span><b>Alessandro Basoni</b></div><div class="row"><span>Fotos</span><b>82</b></div></div><span class="pn l">2</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/001.jpg" style="left:0.900em;top:1.112em;width:20.200em;height:13.476em"></div><span class="pn r">3</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/002.jpg" style="left:0.900em;top:1.112em;width:20.200em;height:13.476em"></div><span class="pn l">4</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/004.jpg" style="left:0.900em;top:1.372em;width:9.335em;height:6.228em"></div><div class="ph" data-bg="../f/006.jpg" style="left:0.900em;top:8.100em;width:9.335em;height:6.228em"></div><div class="ph" data-bg="../f/003.jpg" style="left:10.735em;top:1.372em;width:10.365em;height:12.956em"></div><span class="pn r">5</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/005.jpg" style="left:0.900em;top:1.372em;width:10.365em;height:12.956em"></div><div class="ph" data-bg="../f/009.jpg" style="left:11.765em;top:1.372em;width:9.335em;height:6.228em"></div><div class="ph" data-bg="../f/010.jpg" style="left:11.765em;top:8.100em;width:9.335em;height:6.228em"></div><span class="pn l">6</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/007.jpg" style="left:2.510em;top:0.900em;width:11.120em;height:13.900em"></div><div class="ph" data-bg="../f/008.jpg" style="left:14.130em;top:0.900em;width:5.360em;height:6.700em"></div><div class="ph" data-bg="../f/011.jpg" style="left:14.130em;top:8.100em;width:5.360em;height:6.700em"></div><span class="pn r">7</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/012.jpg" style="left:0.900em;top:1.372em;width:10.365em;height:12.956em"></div><div class="ph" data-bg="../f/013.jpg" style="left:11.765em;top:1.372em;width:9.335em;height:6.228em"></div><div class="ph" data-bg="../f/014.jpg" style="left:11.765em;top:8.100em;width:9.335em;height:6.228em"></div><span class="pn l">8</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/015.jpg" style="left:4.221em;top:0.900em;width:13.557em;height:9.045em"></div><div class="ph" data-bg="../f/017.jpg" style="left:4.221em;top:10.445em;width:6.529em;height:4.355em"></div><div class="ph" data-bg="../f/018.jpg" style="left:11.250em;top:10.445em;width:6.529em;height:4.355em"></div><span class="pn r">9</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/016.jpg" style="left:0.900em;top:1.372em;width:10.365em;height:12.956em"></div><div class="ph" data-bg="../f/021.jpg" style="left:11.765em;top:1.372em;width:9.335em;height:6.228em"></div><div class="ph" data-bg="../f/022.jpg" style="left:11.765em;top:8.100em;width:9.335em;height:6.228em"></div><span class="pn l">10</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/019.jpg" style="left:0.900em;top:1.136em;width:8.958em;height:13.427em"></div><div class="ph" data-bg="../f/020.jpg" style="left:10.358em;top:1.136em;width:10.742em;height:13.427em"></div><span class="pn r">11</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/023.jpg" style="left:1.695em;top:0.900em;width:11.120em;height:13.900em"></div><div class="ph" data-bg="../f/024.jpg" style="left:13.315em;top:0.900em;width:6.990em;height:8.737em"></div><div class="ph" data-bg="../f/026.jpg" style="left:13.315em;top:10.137em;width:6.990em;height:4.663em"></div><span class="pn l">12</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/030.jpg" style="left:1.695em;top:0.900em;width:6.990em;height:4.663em"></div><div class="ph" data-bg="../f/025.jpg" style="left:1.695em;top:6.063em;width:6.990em;height:8.737em"></div><div class="ph" data-bg="../f/027.jpg" style="left:9.185em;top:0.900em;width:11.120em;height:13.900em"></div><span class="pn r">13</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/028.jpg" style="left:1.120em;top:0.900em;width:5.360em;height:6.700em"></div><div class="ph" data-bg="../f/029.jpg" style="left:1.120em;top:8.100em;width:5.360em;height:6.700em"></div><div class="ph" data-bg="../f/031.jpg" style="left:6.980em;top:0.900em;width:13.900em;height:13.900em"></div><span class="pn l">14</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/033.jpg" style="left:1.695em;top:0.900em;width:6.990em;height:4.663em"></div><div class="ph" data-bg="../f/032.jpg" style="left:1.695em;top:6.063em;width:6.990em;height:8.737em"></div><div class="ph" data-bg="../f/034.jpg" style="left:9.185em;top:0.900em;width:11.120em;height:13.900em"></div><span class="pn r">15</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/035.jpg" style="left:1.695em;top:0.900em;width:11.120em;height:13.900em"></div><div class="ph" data-bg="../f/036.jpg" style="left:13.315em;top:0.900em;width:6.990em;height:8.737em"></div><div class="ph" data-bg="../f/038.jpg" style="left:13.315em;top:10.137em;width:6.990em;height:4.663em"></div><span class="pn l">16</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/037.jpg" style="left:2.510em;top:0.900em;width:11.120em;height:13.900em"></div><div class="ph" data-bg="../f/039.jpg" style="left:14.130em;top:0.900em;width:5.360em;height:6.700em"></div><div class="ph" data-bg="../f/040.jpg" style="left:14.130em;top:8.100em;width:5.360em;height:6.700em"></div><span class="pn r">17</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/041.jpg" style="left:1.695em;top:0.900em;width:11.120em;height:13.900em"></div><div class="ph" data-bg="../f/042.jpg" style="left:13.315em;top:0.900em;width:6.990em;height:8.737em"></div><div class="ph" data-bg="../f/044.jpg" style="left:13.315em;top:10.137em;width:6.990em;height:4.663em"></div><span class="pn l">18</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/045.jpg" style="left:0.900em;top:2.113em;width:11.475em;height:11.475em"></div><div class="ph" data-bg="../f/046.jpg" style="left:12.875em;top:2.113em;width:8.225em;height:5.487em"></div><div class="ph" data-bg="../f/047.jpg" style="left:12.875em;top:8.100em;width:8.225em;height:5.487em"></div><span class="pn r">19</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/043.jpg" style="left:1.695em;top:0.900em;width:11.120em;height:13.900em"></div><div class="ph" data-bg="../f/048.jpg" style="left:13.315em;top:0.900em;width:6.990em;height:8.737em"></div><div class="ph" data-bg="../f/049.jpg" style="left:13.315em;top:10.137em;width:6.990em;height:4.663em"></div><span class="pn l">20</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/052.jpg" style="left:1.695em;top:0.900em;width:6.990em;height:4.663em"></div><div class="ph" data-bg="../f/050.jpg" style="left:1.695em;top:6.063em;width:6.990em;height:8.737em"></div><div class="ph" data-bg="../f/051.jpg" style="left:9.185em;top:0.900em;width:11.120em;height:13.900em"></div><span class="pn r">21</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/053.jpg" style="left:1.695em;top:0.900em;width:11.120em;height:13.900em"></div><div class="ph" data-bg="../f/054.jpg" style="left:13.315em;top:0.900em;width:6.990em;height:8.737em"></div><div class="ph" data-bg="../f/055.jpg" style="left:13.315em;top:10.137em;width:6.990em;height:4.663em"></div><span class="pn l">22</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/058.jpg" style="left:0.900em;top:1.372em;width:9.335em;height:6.228em"></div><div class="ph" data-bg="../f/059.jpg" style="left:0.900em;top:8.100em;width:9.335em;height:6.228em"></div><div class="ph" data-bg="../f/056.jpg" style="left:10.735em;top:1.372em;width:10.365em;height:12.956em"></div><span class="pn r">23</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/057.jpg" style="left:1.695em;top:0.900em;width:11.120em;height:13.900em"></div><div class="ph" data-bg="../f/060.jpg" style="left:13.315em;top:0.900em;width:6.990em;height:8.737em"></div><div class="ph" data-bg="../f/062.jpg" style="left:13.315em;top:10.137em;width:6.990em;height:4.663em"></div><span class="pn l">24</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/065.jpg" style="left:1.695em;top:0.900em;width:6.990em;height:4.663em"></div><div class="ph" data-bg="../f/061.jpg" style="left:1.695em;top:6.063em;width:6.990em;height:8.737em"></div><div class="ph" data-bg="../f/063.jpg" style="left:9.185em;top:0.900em;width:11.120em;height:13.900em"></div><span class="pn r">25</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/064.jpg" style="left:1.695em;top:0.900em;width:11.120em;height:13.900em"></div><div class="ph" data-bg="../f/066.jpg" style="left:13.315em;top:0.900em;width:6.990em;height:8.737em"></div><div class="ph" data-bg="../f/068.jpg" style="left:13.315em;top:10.137em;width:6.990em;height:4.663em"></div><span class="pn l">26</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/070.jpg" style="left:0.900em;top:1.372em;width:9.335em;height:6.228em"></div><div class="ph" data-bg="../f/072.jpg" style="left:0.900em;top:8.100em;width:9.335em;height:6.228em"></div><div class="ph" data-bg="../f/067.jpg" style="left:10.735em;top:1.372em;width:10.365em;height:12.956em"></div><span class="pn r">27</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/069.jpg" style="left:1.695em;top:0.900em;width:11.120em;height:13.900em"></div><div class="ph" data-bg="../f/071.jpg" style="left:13.315em;top:0.900em;width:6.990em;height:8.737em"></div><div class="ph" data-bg="../f/074.jpg" style="left:13.315em;top:10.137em;width:6.990em;height:4.663em"></div><span class="pn l">28</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/076.jpg" style="left:0.900em;top:1.372em;width:9.335em;height:6.228em"></div><div class="ph" data-bg="../f/078.jpg" style="left:0.900em;top:8.100em;width:9.335em;height:6.228em"></div><div class="ph" data-bg="../f/073.jpg" style="left:10.735em;top:1.372em;width:10.365em;height:12.956em"></div><span class="pn r">29</span></div></div><div class="face back"><div class="pg"><div class="ph" data-bg="../f/075.jpg" style="left:1.922em;top:0.900em;width:11.120em;height:13.900em"></div><div class="ph" data-bg="../f/077.jpg" style="left:13.542em;top:0.900em;width:6.537em;height:8.171em"></div><div class="ph" data-bg="../f/079.jpg" style="left:13.542em;top:9.571em;width:6.537em;height:5.229em"></div><span class="pn l">30</span></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg"><div class="ph" data-bg="../f/080.jpg" style="left:0.900em;top:1.372em;width:9.335em;height:6.228em"></div><div class="ph" data-bg="../f/081.jpg" style="left:0.900em;top:8.100em;width:9.335em;height:6.228em"></div><div class="ph" data-bg="../f/082.jpg" style="left:10.735em;top:1.372em;width:10.365em;height:12.956em"></div><span class="pn r">31</span></div></div><div class="face back"><div class="pg center"><div class="eyebrow" style="color:var(--ink-mut)">Gracias</div><div class="disp" style="font-size:1.5em">Por ser parte de este momento</div><div class="rule"></div></div></div></div>
+<div class="leaf"><div class="face front"><div class="pg center dark"><div class="eyebrow">Sobre el fotógrafo</div><div class="disp" style="font-size:3.6em;color:var(--gold);opacity:.5">AB</div><div style="font-weight:900;font-size:1.4em;letter-spacing:-.02em">Alessandro Basoni</div><div class="rule"></div><div style="font-size:max(.4em,10px);color:#d8d5ce;max-width:22em;line-height:1.55">Fotógrafo de SIETE.ZERO</div></div></div><div class="face back"><div class="pg center dark"><div style="font-weight:900;font-size:1.5em;letter-spacing:-.03em">SIETE.ZERO</div><div style="width:2em;height:.07em;background:var(--acc)"></div><div class="eyebrow" style="color:var(--mut);font-size:max(.3em,9px);margin-top:.6em">Fotografía · Video · Producción</div><div style="font-size:max(.32em,9px);color:var(--mut);margin-top:1.4em">sietecero.com</div></div></div></div>
+</div></div></div>
+<nav><button id="prev" class="nb" aria-label="Página anterior">‹</button><span id="lbl" class="mono" style="min-width:12em;text-align:center">Portada</span><button id="next" class="nb" aria-label="Página siguiente">›</button></nav></div>
+<div id="toast"></div>
+<script>
+(()=>{
+const win=document.getElementById('win'),book=document.getElementById('book');
+const leaves=[...book.querySelectorAll('.leaf')],N=leaves.length,TOTAL=N*2;
+let single=false,pw=0,busy=false;
+const pos=()=>{const a=[];if(single){a.push([0,'R']);for(let i=1;i<=N;i++){a.push([i,'L']);if(i<N)a.push([i,'R'])}}else for(let i=0;i<=N;i++)a.push([i,null]);return a};
+let P=pos(),k=0;
+function layout(){
+  const st=document.getElementById('stage').getBoundingClientRect();
+  const aw=st.width,ah=st.height-8;single=aw<720;
+  pw=Math.floor(single?Math.min(aw,ah*4/3):Math.min(aw/2,ah*4/3));
+  const ph=Math.round(pw*.75);
+  win.classList.toggle('single',single);
+  win.style.width=(single?pw:pw*2)+'px';win.style.height=ph+'px';
+  book.style.width=pw*2+'px';book.style.height=ph+'px';book.style.fontSize=(pw/22)+'px';
+  const old=P[k];P=pos();
+  k=P.findIndex(p=>p[0]===old[0]&&(p[1]===null||old[1]===null?true:p[1]===old[1]));if(k<0)k=0;
+  render(true);
+}
+function render(instant){
+  const [c,s]=P[k];
+  [book,...leaves].forEach(el=>el.style.transitionDuration=instant?'0s':'');
+  leaves.forEach((l,i)=>{if(Math.abs(i-c)<=3)l.querySelectorAll('[data-bg]').forEach(e=>{e.style.backgroundImage='url('+e.dataset.bg+')';e.removeAttribute('data-bg')});l.style.transform=i<c?'rotateY(-180deg)':'rotateY(0deg)';l.style.visibility=(i>=c-2&&i<=c+1)||l.dataset.moving?'visible':'hidden';if(!l.dataset.moving)l.style.zIndex=i<c?i+1:N-i+N});
+  let tx;if(single)tx=s==='R'?-pw:0;else tx=c===0?-pw/2:c===N?pw/2:0;
+  book.style.transform='translateX('+tx+'px)';
+  const lbl=document.getElementById('lbl');
+  if(single){const n=c===0?1:s==='L'?c*2:c*2+1;lbl.textContent=n===1?'Portada':n===TOTAL?'Contraportada':'Página '+n+' de '+TOTAL}
+  else lbl.textContent=c===0?'Portada':c===N?'Contraportada':'Páginas '+(c*2)+'–'+(c*2+1)+' de '+TOTAL;
+  document.getElementById('prev').disabled=k===0;document.getElementById('next').disabled=k===P.length-1;
+  if(instant)requestAnimationFrame(()=>requestAnimationFrame(()=>[book,...leaves].forEach(el=>el.style.transitionDuration='')));
+}
+function go(d){
+  const nk=k+d;if(nk<0||nk>=P.length||busy)return;
+  const a=P[k][0],b=P[nk][0];
+  if(a!==b){const i=Math.min(a,b),l=leaves[i];l.dataset.moving=1;l.style.zIndex=999;busy=true;setTimeout(()=>{delete l.dataset.moving;busy=false;render()},900)}
+  k=nk;render();
+}
+document.getElementById('next').onclick=()=>go(1);
+document.getElementById('prev').onclick=()=>go(-1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+let sx=null;
+win.addEventListener('pointerdown',e=>{sx=e.clientX});
+win.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;
+  if(Math.abs(dx)>40){go(dx<0?1:-1);return}
+  const r=win.getBoundingClientRect();go(e.clientX-r.left>r.width/2?1:-1)});
+window.addEventListener('resize',layout);
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)};
+document.getElementById('share').onclick=async()=>{
+  const d={title:document.title,text:'Mira este photobook de SIETE.ZERO',url:location.href};
+  if(navigator.share){try{await navigator.share(d)}catch(e){}}
+  else{try{await navigator.clipboard.writeText(location.href);toast('Enlace copiado')}catch(e){toast('Copia el enlace de la barra del navegador')}}
+};
+layout();
+})();
+</script></body></html>
