@@ -66,7 +66,7 @@ textarea.fld{height:150px;resize:vertical}
 <p class="desc" id="desc" hidden></p>
 <div id="cont" hidden>
 <p class="sub">Toca una foto para verla en grande y marca con ✓ las que quieras. Al final revisa tu pedido y envíalo: te responderemos con las instrucciones de pago y la entrega.</p>
-<p style="padding:0 4vw 18px"><a class="btn" id="blibro" href="libro/">Ver photobook →</a><a class="btn o" id="bhoja" href="hoja/">Hoja de 6 fotos →</a><button class="btn o" id="bcomp">Compartir galería</button></p>
+<p style="padding:0 4vw 18px"><a class="btn" id="blibro" href="libro/">Ver photobook →</a><a class="btn o" id="bhoja" href="hoja/">Hoja de 6 fotos →</a><a class="btn o" id="bcal" href="calendario/">Calendario →</a><a class="btn o" id="breel" href="reel/">Reel →</a><button class="btn o" id="bcomp">Compartir galería</button></p>
 <div class="g" id="g"></div>
 </div>
 <div class="msg" id="err" hidden></div>
@@ -104,7 +104,7 @@ function iniciar(j){G=j.galeria;P=j.fotos;const T=j.tienda||{};WA=T.whatsapp||''
  if(port){$('home').href='../team/'+G.fotografo+'/';$('homeT').textContent=G.fotografo_nombre}
  $('meta').innerHTML='';[[G.fotografo_nombre,'../team/'+G.fotografo+'/'],[port?'':fmtF(G.fecha)],[G.lugar],[G.participantes]].forEach(([t,h])=>{if(!t)return;const e=document.createElement(h?'a':'span');e.textContent=h?'📷 '+t:t;if(h)e.href=h;$('meta').appendChild(e)});
  if(G.descripcion){$('desc').textContent=G.descripcion;$('desc').hidden=false}
- $('blibro').href='libro/?g='+ID;$('bhoja').href='hoja/?g='+ID;$('cont').hidden=false;
+ $('blibro').href='libro/?g='+ID;$('bhoja').href='hoja/?g='+ID;$('bcal').href='calendario/?g='+ID;$('breel').href='reel/?g='+ID;$('cont').hidden=false;
  const venta=Object.keys(PRODS).length>0;if(!venta)document.querySelectorAll('.s').forEach(b=>b.hidden=true);$('bar').hidden=!venta;
  try{sel=JSON.parse(localStorage.getItem('sz-'+ID)||'{}')}catch(e){}
  Object.keys(sel).forEach(k=>{if(!P.some(f=>f[0]==k)||!PRODS[sel[k].prod])delete sel[k]});

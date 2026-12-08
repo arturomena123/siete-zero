@@ -426,6 +426,25 @@ export default {
       return json(req, { ok: true });
     }
 
+    if (p === '/fotografos/borrar' && M === 'POST') {
+      if (!esAdmin) return err(req, 403, 'Solo el administrador puede hacer esto.');
+      const b = await req.json().catch(() => ({}));
+      const s = slug(b.slug);
+      if (!s) return err(req, 400, 'Falta el usuario.');
+      if (s === adminUsuario(env)) return err(req, 400, 'No puedes eliminar al administrador.');
+      const f = await env.DB.prepare('SELECT slug, rol FROM fotografos WHERE slug = ?').bind(s).first();
+      if (!f) return err(req, 404, 'Ese fotógrafo ya no existe.');
+      if (f.rol === 'admin') return err(req, 400, 'No puedes eliminar al administrador.');
+      const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM galerias WHERE fotografo = ?').bind(s).first();
+      if (n && n.n > 0) return err(req, 400, 'Esta cuenta tiene ' + n.n + ' galería(s). Bórralas primero o usa "Desactivar".');
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM sesiones WHERE slug = ?').bind(s),
+        env.DB.prepare('DELETE FROM fotografos WHERE slug = ?').bind(s),
+      ]);
+      await anotar(env, yo.slug, 'eliminó fotógrafo', s);
+      return json(req, { ok: true });
+    }
+
     // ---- Precios y contacto ----
     if (p === '/config' && M === 'GET') return json(req, { ok: true, tienda: await leerTienda(env) });
     if (p === '/config' && M === 'PUT') {
