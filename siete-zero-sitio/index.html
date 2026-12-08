@@ -188,7 +188,7 @@ nav .pill{border:1px solid currentColor;padding:6px 12px;margin:-7px 0}
 </head>
 <body>
 <div id="cur"></div>
-<nav><b>SIETE.ZERO</b><div class="mono"><a href="#rubros">Rubros</a><a href="#fotos" class="pill">Galerías</a><a href="#proyectos">Proyectos</a><a href="team/" class="tm">Team</a><a href="#videos">Videos</a><a href="#contacto">Contacto</a></div></nav>
+<nav><b>SIETE.ZERO</b><div class="mono"><a href="#fotos" class="pill">Galerías</a><a href="#rubros">Rubros</a><a href="#proyectos">Proyectos</a><a href="team/" class="tm">Team</a><a href="#videos">Videos</a><a href="#contacto">Contacto</a></div></nav>
 
 <header class="hero">
 <div class="hs" id="hs"></div>
@@ -198,21 +198,6 @@ nav .pill{border:1px solid currentColor;padding:6px 12px;margin:-7px 0}
 </header>
 
 <div class="ticker"><div>Deportes ✦ Social ✦ Cultural ✦ Comercial ✦ Música ✦ Videojuegos ✦ Editorial ✦ Podcast ✦ Deportes ✦ Social ✦ Cultural ✦ Comercial ✦ Música ✦ Videojuegos ✦ Editorial ✦ Podcast ✦ Deportes ✦ Social ✦ Cultural ✦ Comercial ✦ Música ✦ Videojuegos ✦ Editorial ✦ Podcast ✦ Deportes ✦ Social ✦ Cultural ✦ Comercial ✦ Música ✦ Videojuegos ✦ Editorial ✦ Podcast ✦ Deportes ✦ Social ✦ Cultural ✦ Comercial ✦ Música ✦ Videojuegos ✦ Editorial ✦ Podcast ✦ Deportes ✦ Social ✦ Cultural ✦ Comercial ✦ Música ✦ Videojuegos ✦ Editorial ✦ Podcast ✦ Deportes ✦ Social ✦ Cultural ✦ Comercial ✦ Música ✦ Videojuegos ✦ Editorial ✦ Podcast ✦ Deportes ✦ Social ✦ Cultural ✦ Comercial ✦&nbsp;</div></div>
-
-<section id="rubros">
-<h2>Ocho<br>rubros</h2>
-<p class="mono sub">En cada uno: preproducción · producción · postproducción</p>
-<div class="rub">
-<a href="#proyectos" data-f="deportes" style="--c:#ff3b1f"><span class="mono">/01</span><div><h3>Deportes</h3><p>Partidos, torneos, atletas y eventos deportivos.</p></div></a>
-<a href="#proyectos" data-f="social" style="--c:#4f6bff"><span class="mono">/02</span><div><h3>Social</h3><p>Bodas, celebraciones y eventos sociales.</p></div></a>
-<a href="#proyectos" data-f="cultural" style="--c:#e8c26a"><span class="mono">/03</span><div><h3>Cultural</h3><p>Festivales, arte, danza, tradiciones y patrimonio.</p></div></a>
-<a href="#proyectos" data-f="comercial" style="--c:#19c37d"><span class="mono">/04</span><div><h3>Comercial</h3><p>Publicidad, spots, contenido de marca y campañas.</p></div></a>
-<a class="soon" style="--c:#a855ff"><span class="mono">/05</span><div><h3>Música</h3><p>Sesiones, producción y proyectos musicales.</p><em class="mono">Próximamente</em></div></a>
-<a class="soon" style="--c:#00d1ff"><span class="mono">/06</span><div><h3>Videojuegos</h3><p>Contenido y producción para el mundo gamer.</p><em class="mono">Próximamente</em></div></a>
-<a href="#editorial" style="--c:#ff5fa2"><span class="mono">/07</span><div><h3>Editorial</h3><p>Los libros publicados por SIETE.ZERO.</p></div></a>
-<a class="soon" style="--c:#ff9f1c"><span class="mono">/08</span><div><h3>Podcast</h3><p>Producción de audio y video para podcasts.</p><em class="mono">Próximamente</em></div></a>
-</div>
-</section>
 
 <section id="fotos">
 <p class="mono" style="color:var(--acc);margin-bottom:18px">Galerías de eventos</p>
@@ -233,6 +218,21 @@ nav .pill{border:1px solid currentColor;padding:6px 12px;margin:-7px 0}
    a.querySelector('em').textContent=(g.categoria||'Galería')+' · '+g.fotos+' fotos'+(g.fecha?' · '+fmt(g.fecha):'');a.querySelector('strong').textContent=g.titulo;c.appendChild(a)})
  }).catch(()=>{document.getElementById('gvac').hidden=false})})();
 </script>
+</section>
+
+<section id="rubros">
+<h2>Ocho<br>rubros</h2>
+<p class="mono sub">En cada uno: preproducción · producción · postproducción</p>
+<div class="rub">
+<a href="#proyectos" data-f="deportes" style="--c:#ff3b1f"><span class="mono">/01</span><div><h3>Deportes</h3><p>Partidos, torneos, atletas y eventos deportivos.</p></div></a>
+<a href="#proyectos" data-f="social" style="--c:#4f6bff"><span class="mono">/02</span><div><h3>Social</h3><p>Bodas, celebraciones y eventos sociales.</p></div></a>
+<a href="#proyectos" data-f="cultural" style="--c:#e8c26a"><span class="mono">/03</span><div><h3>Cultural</h3><p>Festivales, arte, danza, tradiciones y patrimonio.</p></div></a>
+<a href="#proyectos" data-f="comercial" style="--c:#19c37d"><span class="mono">/04</span><div><h3>Comercial</h3><p>Publicidad, spots, contenido de marca y campañas.</p></div></a>
+<a class="soon" style="--c:#a855ff"><span class="mono">/05</span><div><h3>Música</h3><p>Sesiones, producción y proyectos musicales.</p><em class="mono">Próximamente</em></div></a>
+<a class="soon" style="--c:#00d1ff"><span class="mono">/06</span><div><h3>Videojuegos</h3><p>Contenido y producción para el mundo gamer.</p><em class="mono">Próximamente</em></div></a>
+<a href="#editorial" style="--c:#ff5fa2"><span class="mono">/07</span><div><h3>Editorial</h3><p>Los libros publicados por SIETE.ZERO.</p></div></a>
+<a class="soon" style="--c:#ff9f1c"><span class="mono">/08</span><div><h3>Podcast</h3><p>Producción de audio y video para podcasts.</p><em class="mono">Próximamente</em></div></a>
+</div>
 </section>
 
 <section id="proyectos">
