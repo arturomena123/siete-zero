@@ -28,11 +28,12 @@ h1{font-weight:900;font-size:clamp(34px,7vw,84px);letter-spacing:-.05em;line-hei
 <p class="mono" id="st" style="line-height:1.6">Cargando fotos…</p>
 <p class="mono" style="margin-top:16px" id="cnt"></p><div class="gr" id="gr"></div>
 <div class="ctl"><button class="tb" id="auto">Elegir solas</button><button class="tb" id="none">Quitar todas</button></div></div></div><div id="toast"></div>
+<script src="/galeria/privada.js"></script>
 <script>
 const API='https://api.sietecero.com',ID=(new URLSearchParams(location.search).get('g')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 const $=id=>document.getElementById(id),MAX=15,PH=2.4,X=.5,IN=2.6,OUT=2.8;
 let P=[],G={},FOT='',pick=[],imgs={},W=1080,H=1920,playing=true,t0=performance.now(),rec=null,vid=null;
-const U=(k,n)=>{const f=P.find(x=>x[0]===n);return API+'/foto/'+ID+'/'+k+'/'+n+(f&&f[1]?'-'+f[1]:'')+'.jpg'},
+const U=(k,n)=>{const f=P.find(x=>x[0]===n);return API+'/foto/'+ID+'/'+k+'/'+n+(f&&f[1]?'-'+f[1]:'')+'.jpg'+SZP.q(ID)},
 toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),4800)};
 $('volver').href='../?g='+ID;
 const cv=$('cv'),x=cv.getContext('2d');
@@ -83,7 +84,7 @@ $('dv').onclick=async()=>{if(vid){bajar();return}const mt=tipo();if(mt===null||!
 function bajar(){const u=URL.createObjectURL(vid),a=document.createElement('a');a.href=u;a.download=vid.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}
 $('sh').onclick=async()=>{if(!vid)return;try{await navigator.share({files:[vid],title:'SIETE.ZERO'})}catch(e){}};
 
-fetch(API+'/publico/galeria/'+ID).then(r=>r.json()).then(async j=>{if(!j.ok||!j.fotos.length)throw 0;P=j.fotos;G=j.galeria;FOT=G.fotografo_nombre||'';$('hfot').textContent='Reel · '+FOT;
+SZP.cargar(ID).then(async j=>{if(!j.ok||!j.fotos.length)throw 0;P=j.fotos;G=j.galeria;FOT=G.fotografo_nombre||'';$('hfot').textContent='Reel · '+FOT;
  try{const s=JSON.parse(localStorage.getItem('sz-'+ID)||'{}');pick=Object.keys(s).map(Number).filter(n=>P.some(f=>f[0]===n)).sort((a,b)=>a-b).slice(0,MAX)}catch(e){}
  const usadas=pick.length;if(!usadas)solas();
  $('gr').innerHTML=P.map(f=>'<div data-i="'+f[0]+'" style="background-image:url('+U('t',f[0])+')"></div>').join('');

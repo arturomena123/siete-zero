@@ -44,6 +44,9 @@ textarea.i{min-height:80px;resize:vertical}
 .ft button{position:absolute;width:30px;height:30px;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:15px;display:grid;place-items:center}
 .ft .st{right:36px;bottom:4px}.ft .st.on{background:var(--acc);color:#0a0a0a}.ft .dl{right:4px;bottom:4px}
 .ft .ve{right:68px;bottom:4px}.ft.oc{opacity:.4}.ft.oc .n::after{content:' · oculta'}
+.priv{border:1px solid var(--line);padding:4px 14px 14px;margin-top:18px}.priv.on{border-color:var(--acc)}
+.ck{display:flex;gap:10px;align-items:center;cursor:pointer;margin-top:12px;font-size:14px;font-weight:600}.ck input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.lk{display:inline-block;padding:2px 8px;margin-left:6px;border:1px solid var(--acc);color:var(--acc);font-size:10px}
 .ft.subiendo{opacity:.45}.ft.fallo{outline:2px solid #ff6b55}
 .meter{height:18px;background:#1d1c19;margin:12px 0 6px;position:relative}.meter i{display:block;height:100%;background:var(--ok)}.meter i.alto{background:#e8c547}.meter i.lleno{background:#ff6b55}
 table.t{width:100%;border-collapse:collapse;margin-top:10px}table.t th,table.t td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -100,6 +103,12 @@ table.t th{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em
 <label class="f mono" for="glu">Lugar</label><input class="i" id="glu" maxlength="120" placeholder="Ej. Estadio Alfonso Lastras, San Luis Potosí">
 <label class="f mono" for="gpa">Participantes o equipos</label><input class="i" id="gpa" maxlength="400" placeholder="Ej. Pumas, Tigres">
 <label class="f mono" for="gde">Descripción (opcional)</label><textarea class="i" id="gde" maxlength="600"></textarea>
+<div class="priv" id="gprb"><label class="ck"><input type="checkbox" id="gpr"> 🔒 Galería privada: solo entra quien tenga la contraseña</label>
+<div id="gprx" hidden><label class="f mono" for="gcl">Contraseña para tus clientes (mínimo 4)</label>
+<div style="display:flex;gap:8px"><input class="i" id="gcl" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ej. boda-ana-2026"><button class="tb sm" type="button" id="gclg">Generar</button></div>
+<p class="mono" style="margin-top:8px;line-height:1.6">No importan mayúsculas ni minúsculas. Cada cliente la escribe una vez y su teléfono la recuerda 30 días. Si la cambias, todos tendrán que escribir la nueva.</p>
+<label class="ck"><input type="checkbox" id="gsl"> No mostrar en listados (solo se llega con el enlace)</label>
+<p class="mono" style="margin-top:6px;line-height:1.6">Sin marcar, aparece en el inicio, en Todas las galerías y en Team con un candado y sin foto de portada.</p></div></div>
 <div class="acts"><button class="tb p" type="submit" id="gsave">Crear galería y subir fotos →</button><span class="mono" id="gmsg"></span></div>
 </form>
 <div id="fotos" hidden>
@@ -186,6 +195,7 @@ const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const store={get(){try{return sessionStorage.getItem('szt')||localStorage.getItem('szt')||''}catch(e){return ''}},set(t,r){try{(r?localStorage:sessionStorage).setItem('szt',t)}catch(e){}},clear(){try{sessionStorage.removeItem('szt');localStorage.removeItem('szt');sessionStorage.removeItem('szp');localStorage.removeItem('szp')}catch(e){}}};
 const ESTADO={borrador:'Borrador',publicada:'En el sitio',retirada:'Retirada',archivada:'Archivada'};
 const SITIO='https://sietecero.com';
+const KQ=g=>g&&g.pase?'?k='+encodeURIComponent(g.pase):''; // pase para ver las fotos de galerías privadas
 let TOK='',YO=null,VISTA='galerias',TODAS=false,G=null,FOTOS=[],FOTOGRAFOS=[];
 
 async function api(path,opt={}){const h={'Authorization':'Bearer '+TOK};let body=opt.body;
@@ -216,7 +226,7 @@ function ir(v){VISTA=v;TODAS=v==='todas';const sec=v==='todas'?'galerias':v;
 async function cargarGalerias(){$('gtit').textContent=TODAS?'Todas las galerías':'Mis galerías';$('gsub').textContent=TODAS?'Galerías de todo el equipo.':'Crea una galería, sube tus fotos y elige la portada.';$('nueva').hidden=TODAS;
  $('glist').innerHTML='<p class="mono">Cargando…</p>';
  try{const j=await api('/galerias'+(TODAS?'?todas=1':''));const L=j.galerias;
-  $('glist').innerHTML=L.length?L.map(g=>'<button class="gc" data-id="'+esc(g.id)+'"><div class="im" style="'+(g.fotos?'background-image:url('+API+'/foto/'+esc(g.id)+'/t/'+(g.portada||1)+(g.portada_v?'-'+g.portada_v:'')+'.jpg)':'')+'">'+(g.fotos?'':'<span class="mono">Sin fotos</span>')+'</div><div class="tx"><span class="est '+esc(g.estado)+' mono">'+esc(ESTADO[g.estado]||g.estado)+'</span><h3>'+esc(g.titulo)+'</h3><p class="mono">'+fmtF(g.fecha)+' · '+g.fotos+' fotos · '+fmtB(g.bytes)+(TODAS?'<br>'+esc(g.fotografo_nombre||g.fotografo):'')+'</p></div></button>').join('')
+  $('glist').innerHTML=L.length?L.map(g=>'<button class="gc" data-id="'+esc(g.id)+'"><div class="im" style="'+(g.fotos?'background-image:url('+API+'/foto/'+esc(g.id)+'/t/'+(g.portada||1)+(g.portada_v?'-'+g.portada_v:'')+'.jpg'+KQ(g)+')':'')+'">'+(g.fotos?'':'<span class="mono">Sin fotos</span>')+'</div><div class="tx"><span class="est '+esc(g.estado)+' mono">'+esc(ESTADO[g.estado]||g.estado)+'</span>'+(g.privada?'<span class="lk mono">🔒 Privada</span>':'')+'<h3>'+esc(g.titulo)+'</h3><p class="mono">'+fmtF(g.fecha)+' · '+g.fotos+' fotos · '+fmtB(g.bytes)+(TODAS?'<br>'+esc(g.fotografo_nombre||g.fotografo):'')+'</p></div></button>').join('')
   :'<div class="empty">'+(TODAS?'Todavía no hay galerías.':'Aún no tienes galerías. Pulsa <b>+ Nueva galería</b> para empezar.')+'</div>';
   $('glist').querySelectorAll('.gc').forEach(b=>b.onclick=()=>abrir(b.dataset.id))}catch(e){if(e.message!=='401')$('glist').innerHTML='<div class="empty">No se pudo cargar: '+esc(e.message)+'</div>'}}
 $('nueva').onclick=()=>abrir(null);
@@ -224,35 +234,40 @@ $('volver').onclick=()=>ir(TODAS?'todas':'galerias');
 function selFotografos(actual){$('fsel').hidden=YO.rol!=='admin';if(YO.rol!=='admin')return;
  $('gfo').innerHTML=FOTOGRAFOS.filter(f=>f.activo!==0).map(f=>'<option value="'+esc(f.slug)+'"'+(f.slug===actual?' selected':'')+'>'+esc(f.nombre)+(f.slug===YO.slug?' (yo)':'')+'</option>').join('')}
 async function abrir(id){document.querySelectorAll('main>section').forEach(s=>s.hidden=s.dataset.v!=='editor');scrollTo(0,0);$('gmsg').textContent='';$('pmsg').textContent='';
- if(!id){G=null;FOTOS=[];$('etit').textContent='Nueva galería';$('eest').hidden=true;$('emeta').textContent='';$('gf').reset();$('gfe').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);selFotografos(YO.slug);$('gfo').disabled=false;$('gsave').textContent='Crear galería y subir fotos →';$('fotos').hidden=true;$('gti').focus();return}
+ if(!id){G=null;FOTOS=[];$('etit').textContent='Nueva galería';$('eest').hidden=true;$('emeta').textContent='';$('gf').reset();$('gfe').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);selFotografos(YO.slug);$('gfo').disabled=false;pintarPriv(0,'',0);$('gsave').textContent='Crear galería y subir fotos →';$('fotos').hidden=true;$('gti').focus();return}
  try{const j=await api('/galerias/'+id);G=j.galeria;FOTOS=j.fotos;pintarEditor()}catch(e){if(e.message!=='401'){toast(e.message);ir('galerias')}}}
 function nombreDe(s){const f=FOTOGRAFOS.find(x=>x.slug===s);return f?f.nombre:(s===YO.slug?YO.nombre:s)}
 function pintarEditor(){$('etit').textContent=G.titulo;$('eest').hidden=false;$('eest').className='est mono '+G.estado;$('eest').textContent=ESTADO[G.estado]||G.estado;
- $('emeta').textContent=nombreDe(G.fotografo)+' · '+G.fotos+' fotos · '+fmtB(G.bytes);
- $('gti').value=G.titulo;$('gfe').value=G.fecha||'';$('gca').value=G.categoria||'Otro';$('glu').value=G.lugar||'';$('gpa').value=G.participantes||'';$('gde').value=G.descripcion||'';
+ $('emeta').textContent=nombreDe(G.fotografo)+' · '+G.fotos+' fotos · '+fmtB(G.bytes)+(G.privada?' · 🔒 Privada':'');
+ $('gti').value=G.titulo;$('gfe').value=G.fecha||'';$('gca').value=G.categoria||'Otro';$('glu').value=G.lugar||'';$('gpa').value=G.participantes||'';$('gde').value=G.descripcion||'';pintarPriv(G.privada,G.clave,G.sin_listar);
  selFotografos(G.fotografo);$('gfo').disabled=true;$('gsave').textContent='Guardar datos';$('fotos').hidden=false;$('firmaN').textContent=nombreDe(G.fotografo);pintarFotos();pintarPublicar()}
+function pintarPriv(pr,cl,sl){$('gpr').checked=!!pr;$('gcl').value=cl||'';$('gsl').checked=!!sl;$('gprx').hidden=!pr;$('gprb').classList.toggle('on',!!pr)}
+$('gpr').onchange=()=>{const on=$('gpr').checked;$('gprx').hidden=!on;$('gprb').classList.toggle('on',on);if(on&&!$('gcl').value)$('gcl').value=claveCliente();if(on)$('gcl').focus()};
+$('gclg').onclick=()=>{$('gcl').value=claveCliente()};
+function claveCliente(){const c='bcdfgjklmnprstvz',v='aeiou',r=crypto.getRandomValues(new Uint8Array(8));return c[r[0]%16]+v[r[1]%5]+c[r[2]%16]+v[r[3]%5]+'-'+(1000+((r[4]<<8|r[5])%9000))}
 function pintarPublicar(){const st=G.estado,adm=YO.rol==='admin',url=SITIO+'/galeria/?g='+G.id,vis=FOTOS.filter(f=>!f.oculta&&!f.local).length;
  const T={borrador:'La galería es un <b>borrador</b>: solo la ves tú. Al publicarla aparece en el sitio con su página para elegir y pedir fotos, su photobook y su hoja de 6 fotos'+(G.categoria==='Portafolio'?', en tu perfil de Team (los portafolios no salen en la página principal).':', en la página principal (6 más recientes), en "Todas las galerías" y en el perfil del fotógrafo en Team.'),
-  publicada:'<b>Está en el sitio.</b> Puedes seguir corrigiendo datos y fotos: los cambios se ven en aproximadamente un minuto.'+(G.vence&&!G.permanente?' Activa hasta el '+fmtF(G.vence.slice(0,10))+'.':''),
+  publicada:(G.privada?'<b>Está en el sitio como galería privada 🔒.</b> Para que tus clientes entren, mándales el enlace <b>y</b> la contraseña: <b>'+esc(G.clave)+'</b>'+(G.sin_listar?' (no aparece en los listados: solo se llega con el enlace).':'.')+'<br>':'<b>Está en el sitio.</b> ')+'Puedes seguir corrigiendo datos y fotos: los cambios se ven en aproximadamente un minuto.'+(G.vence&&!G.permanente?' Activa hasta el '+fmtF(G.vence.slice(0,10))+'.':''),
   retirada:adm?'<b>Retirada por el administrador.</b> No se ve en el sitio. Puedes reponerla cuando quieras.':'<b>El administrador retiró esta galería</b> y no se ve en el sitio. Si crees que es un error, contáctalo.'};
  $('ptxt').innerHTML=T[st]||'';$('bpub').hidden=!(st==='borrador'||(st==='retirada'&&adm));$('bpub').textContent=st==='retirada'?'Reponer en el sitio':'Publicar en el sitio';$('bpub').disabled=!vis;
  if(!vis&&st==='borrador')$('ptxt').innerHTML+='<br><span class="mono">Sube al menos una foto para poder publicar.</span>';
- const pub=st==='publicada';$('bver').hidden=$('bcop').hidden=$('bqui').hidden=$('plink').hidden=!pub;$('bret').hidden=!(pub&&adm);$('bver').href=url;$('plink').href=url;$('plink').textContent=url;
+ const pub=st==='publicada';$('bver').hidden=$('bcop').hidden=$('bqui').hidden=$('plink').hidden=!pub;$('bret').hidden=!(pub&&adm);$('bver').href=url;$('plink').href=url;$('plink').textContent=url;$('bcop').textContent=G.privada?'Copiar enlace y contraseña':'Copiar enlace';
  $('gdel').hidden=!(adm||st==='borrador')}
 async function accion(a,conf){if(conf&&!confirm(conf))return;try{const j=await api('/galerias/'+G.id+'/'+a,{body:{}});G=j.galeria;pintarEditor();
  toast(a==='publicar'?'¡Publicada! Ya está en el sitio.':a==='quitar'?'Se quitó del sitio. Quedó como borrador.':'Galería retirada del sitio.')}catch(e){if(e.message!=='401')toast(e.message)}}
 $('bpub').onclick=()=>accion('publicar',G.estado==='retirada'?null:'¿Publicar "'+G.titulo+'" en sietecero.com?');
 $('bqui').onclick=()=>accion('quitar','¿Quitar "'+G.titulo+'" del sitio? Quedará como borrador y podrás publicarla de nuevo.');
 $('bret').onclick=()=>accion('retirar','¿Retirar "'+G.titulo+'" del sitio? El fotógrafo no podrá volver a publicarla; solo tú puedes reponerla.');
-$('bcop').onclick=async()=>{try{await navigator.clipboard.writeText($('plink').href);toast('Enlace copiado')}catch(e){toast('Copia el enlace que aparece arriba')}};
-function pintarFotos(){$('fgrid').innerHTML=FOTOS.map(f=>'<div class="ft'+(f.oculta?' oc':'')+'" data-n="'+f.n+'" style="background-image:url('+(f.local||API+'/foto/'+G.id+'/t/'+f.n+(f.v?'-'+f.v:'')+'.jpg')+')"><span class="n">'+String(f.n).padStart(3,'0')+'</span>'+(f.local?'':'<button class="ve" title="'+(f.oculta?'Mostrar en el sitio':'Ocultar del sitio')+'" data-a="ve">'+(f.oculta?'◌':'👁')+'</button><button class="st'+(G.portada===f.n?' on':'')+'" title="Usar como portada" data-a="st">★</button><button class="dl" title="Quitar foto" data-a="dl">✕</button>')+'</div>').join('')}
+$('bcop').onclick=async()=>{const t=G.privada?'Tus fotos de '+G.titulo+' en SIETE.ZERO:\n'+$('plink').href+'\nContraseña: '+G.clave:$('plink').href;try{await navigator.clipboard.writeText(t);toast(G.privada?'Enlace y contraseña copiados':'Enlace copiado')}catch(e){toast('Copia el enlace que aparece arriba')}};
+function pintarFotos(){$('fgrid').innerHTML=FOTOS.map(f=>'<div class="ft'+(f.oculta?' oc':'')+'" data-n="'+f.n+'" style="background-image:url('+(f.local||API+'/foto/'+G.id+'/t/'+f.n+(f.v?'-'+f.v:'')+'.jpg'+KQ(G))+')"><span class="n">'+String(f.n).padStart(3,'0')+'</span>'+(f.local?'':'<button class="ve" title="'+(f.oculta?'Mostrar en el sitio':'Ocultar del sitio')+'" data-a="ve">'+(f.oculta?'◌':'👁')+'</button><button class="st'+(G.portada===f.n?' on':'')+'" title="Usar como portada" data-a="st">★</button><button class="dl" title="Quitar foto" data-a="dl">✕</button>')+'</div>').join('')}
 $('fgrid').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const n=+b.closest('.ft').dataset.n;
  if(b.dataset.a==='st'){try{await api('/galerias/'+G.id,{method:'PATCH',body:{portada:n}});G.portada=n;pintarFotos();toast('Portada actualizada')}catch(err){toast(err.message)}}
  if(b.dataset.a==='ve'){const f=FOTOS.find(x=>x.n===n),oc=!f.oculta;try{await api('/galerias/'+G.id+'/foto/'+n+'/oculta',{body:{oculta:oc}});f.oculta=oc?1:0;pintarFotos();pintarPublicar();toast(oc?'Foto oculta: ya no se ve en el sitio':'La foto vuelve a verse en el sitio')}catch(err){toast(err.message)}}
  if(b.dataset.a==='dl'){if(!confirm('¿Quitar la foto '+String(n).padStart(3,'0')+'?'))return;try{await api('/galerias/'+G.id+'/foto/'+n,{method:'DELETE'});FOTOS=FOTOS.filter(f=>f.n!==n);if(G.portada===n)G.portada=null;G.fotos--;pintarFotos();pintarPublicar();toast('Foto quitada')}catch(err){toast(err.message)}}};
-$('gf').onsubmit=async e=>{e.preventDefault();const d={titulo:$('gti').value.trim(),fecha:$('gfe').value,categoria:$('gca').value,lugar:$('glu').value.trim(),participantes:$('gpa').value.trim(),descripcion:$('gde').value.trim()};
+$('gf').onsubmit=async e=>{e.preventDefault();const d={titulo:$('gti').value.trim(),fecha:$('gfe').value,categoria:$('gca').value,lugar:$('glu').value.trim(),participantes:$('gpa').value.trim(),descripcion:$('gde').value.trim(),privada:$('gpr').checked,clave:$('gcl').value.trim(),sin_listar:$('gpr').checked&&$('gsl').checked};
+ if(d.privada&&d.clave.replace(/\s/g,'').length<4){$('gmsg').textContent='Escribe una contraseña de al menos 4 letras o números (o toca Generar).';$('gcl').focus();return}
  $('gmsg').textContent='Guardando…';try{if(!G){if(YO.rol==='admin')d.fotografo=$('gfo').value;const j=await api('/galerias',{body:d});await abrir(j.id);$('gmsg').textContent='';toast('Galería creada. Ahora sube las fotos.');$('drop').scrollIntoView({behavior:'smooth'})}
- else{await api('/galerias/'+G.id,{method:'PATCH',body:d});Object.assign(G,d);pintarEditor();$('gmsg').textContent='Guardado ✓'}}catch(err){$('gmsg').textContent=err.message}};
+ else{const j=await api('/galerias/'+G.id,{method:'PATCH',body:d});G=j.galeria||Object.assign(G,d);pintarEditor();$('gmsg').textContent='Guardado ✓'}}catch(err){$('gmsg').textContent=err.message}};
 $('gdel').onclick=async()=>{if(!confirm('¿Borrar la galería "'+G.titulo+'" con sus '+G.fotos+' fotos? No se puede deshacer.'))return;try{await api('/galerias/'+G.id,{method:'DELETE'});toast('Galería borrada');ir(TODAS?'todas':'galerias')}catch(e){toast(e.message)}};
 
 // ---------- procesar y subir fotos (en el navegador) ----------

@@ -83,6 +83,7 @@ textarea.fld{height:150px;resize:vertical}
 <p class="sub" style="padding:14px 0 0;font-size:13px" id="aviso">Después de enviar tu pedido te mandaremos las instrucciones de pago. Al confirmarlo recibirás tus archivos en alta definición o tus impresiones.</p>
 </div></div>
 <div id="sztoast"></div>
+<script src="/galeria/privada.js"></script>
 <script>
 const API='https://api.sietecero.com';
 const $=id=>document.getElementById(id);
@@ -92,10 +93,10 @@ const money=n=>'$'+Number(n).toLocaleString('es-MX');
 const fmtF=s=>s?new Date(s+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}):'';
 const szToast=m=>{const t=$('sztoast');t.textContent=m;t.classList.add('on');clearTimeout(szToast.k);szToast.k=setTimeout(()=>t.classList.remove('on'),4200)};
 let G=null,P=[],PRODS={},WA='',TITLE='',sel={},cur=0,lastProd='';
-const U=(k,f)=>API+'/foto/'+ID+'/'+k+'/'+f[0]+(f[1]?'-'+f[1]:'')+'.jpg';
+const U=(k,f)=>API+'/foto/'+ID+'/'+k+'/'+f[0]+(f[1]?'-'+f[1]:'')+'.jpg'+SZP.q(ID);
 function fallo(t){$('tit').textContent='Galería no disponible';$('err').hidden=false;$('err').innerHTML=t+'<br><br><a class="btn o" href="../galerias/">Ver todas las galerías</a>'}
 if(!ID)fallo('Falta el nombre de la galería en el enlace.');
-else fetch(API+'/publico/galeria/'+ID).then(r=>r.json().catch(()=>({ok:false}))).then(j=>{if(!j.ok)return fallo(j.error||'Esta galería no está disponible. Puede que se haya retirado o que el enlace esté incompleto.');iniciar(j)}).catch(()=>fallo('No se pudo cargar la galería. Revisa tu conexión e intenta de nuevo.'));
+else SZP.cargar(ID).then(j=>{if(!j.ok)return fallo(j.error||'Esta galería no está disponible. Puede que se haya retirado o que el enlace esté incompleto.');iniciar(j)}).catch(()=>fallo('No se pudo cargar la galería. Revisa tu conexión e intenta de nuevo.'));
 
 function iniciar(j){G=j.galeria;P=j.fotos;const T=j.tienda||{};WA=T.whatsapp||'';if(T.aviso)$('aviso').textContent=T.aviso;
  (T.productos||[]).forEach(x=>PRODS[x.id]=x);lastProd=Object.keys(PRODS)[0]||'';
@@ -139,7 +140,7 @@ $('lsh').onclick=async e=>{e.stopPropagation();
  const f=shReady,d={files:[f],title:TITLE,text:TITLE+' · SIETE.ZERO'};
  if(CAN_FILES&&navigator.canShare(d)){try{await navigator.share(d)}catch(err){if(err.name!=='AbortError')szDownload(f)}}else szDownload(f)};
 $('bcomp').onclick=async()=>{const d={title:TITLE+' — SIETE.ZERO',text:'Mira las fotos de '+TITLE+' en SIETE.ZERO',url:location.href};
- if(navigator.share){try{await navigator.share(d)}catch(e){}}else{try{await navigator.clipboard.writeText(location.href);szToast('Enlace copiado. Pégalo donde quieras compartirlo.')}catch(e){szToast('Copia el enlace de la barra del navegador')}}};
+ if(navigator.share){try{await navigator.share(d);if(G.privada)szToast('Es una galería privada: manda también la contraseña.')}catch(e){}}else{try{await navigator.clipboard.writeText(location.href);szToast(G.privada?'Enlace copiado. Es privada: manda también la contraseña.':'Enlace copiado. Pégalo donde quieras compartirlo.')}catch(e){szToast('Copia el enlace de la barra del navegador')}}};
 $('lx').onclick=()=>$('lb').classList.remove('on');
 $('lp').onclick=()=>step(-1);$('ln').onclick=()=>step(1);
 $('ls').onclick=()=>{tog(cur);paint()};

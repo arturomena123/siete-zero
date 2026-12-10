@@ -210,12 +210,13 @@ nav .pill{border:1px solid currentColor;padding:6px 12px;margin:-7px 0}
 // Galerías: las 6 más recientes publicadas desde el panel (los portafolios solo aparecen en Team)
 (()=>{const API='https://api.sietecero.com',N_GAL=6,COL={Deportes:'#ff3b1f',Social:'#4f6bff',Cultural:'#e8c26a',Comercial:'#19c37d',Otro:'#8a8780'};
  const fmt=s=>s?new Date(s+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):'';
+ const LOCK='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#141311'/><g transform='translate(177 110)'><path d='M9 26V17a14 14 0 0 1 28 0v9' fill='none' stroke='#ff3b1f' stroke-width='6'/><rect x='0' y='26' width='46' height='34' fill='#ff3b1f'/><rect x='20.5' y='35' width='5' height='13' fill='#141311'/></g></svg>");
  fetch(API+'/publico/galerias').then(r=>r.json()).then(j=>{const L=(j.galerias||[]).filter(g=>g.categoria!=='Portafolio').slice(0,N_GAL),c=document.getElementById('gfr');
   if(!L.length){document.getElementById('gvac').hidden=false;return}
   L.forEach(g=>{const a=document.createElement('a');a.className='gc';a.href='galeria/?g='+g.id;a.style.setProperty('--c',COL[g.categoria]||COL.Otro);
    a.innerHTML='<i></i><span><em class="mono"></em><strong></strong><u class="mono">Ver galería →</u></span>';
-   a.querySelector('i').style.background='#161513 center/cover url('+API+'/foto/'+g.id+'/t/'+String(g.portada).replace(/-$/,'')+'.jpg)';
-   a.querySelector('em').textContent=(g.categoria||'Galería')+' · '+g.fotos+' fotos'+(g.fecha?' · '+fmt(g.fecha):'');a.querySelector('strong').textContent=g.titulo;c.appendChild(a)})
+   a.querySelector('i').style.background='#161513 center/cover url("'+(g.privada?LOCK:API+'/foto/'+g.id+'/t/'+String(g.portada).replace(/-$/,'')+'.jpg')+'")';
+   a.querySelector('em').textContent=(g.privada?'🔒 Privada · ':'')+(g.categoria||'Galería')+' · '+g.fotos+' fotos'+(g.fecha?' · '+fmt(g.fecha):'');a.querySelector('strong').textContent=g.titulo;c.appendChild(a)})
  }).catch(()=>{document.getElementById('gvac').hidden=false})})();
 </script>
 </section>

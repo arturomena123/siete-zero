@@ -49,6 +49,7 @@ nav{display:flex;align-items:center;gap:18px;padding-block:12px calc(18px + env(
 <div id="stage"><div id="win" aria-label="Photobook. Usa las flechas para pasar de página."><div id="book"></div></div></div>
 <nav><button id="prev" class="nb" aria-label="Página anterior">‹</button><span id="lbl" class="mono" style="min-width:12em;text-align:center">Cargando…</span><button id="next" class="nb" aria-label="Página siguiente">›</button></nav></div>
 <div id="toast"></div>
+<script src="/galeria/privada.js"></script>
 <script>
 function visor(){
 const win=document.getElementById('win'),book=document.getElementById('book');
@@ -109,10 +110,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmtF=s=>s?new Date(s+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}):'';
 document.getElementById('volver').href='../?g='+ID;
 function sinGaleria(t){document.getElementById('stage').innerHTML='<p class="mono" style="text-align:center;line-height:1.8;max-width:30em">'+t+'</p>';document.querySelector('nav').style.visibility='hidden'}
-fetch(API+'/publico/galeria/'+ID).then(r=>r.json()).then(j=>{if(!j.ok)return sinGaleria(j.error||'Esta galería no está disponible.');armar(j.galeria,j.fotos);visor()}).catch(()=>sinGaleria('No se pudo cargar el photobook. Revisa tu conexión.'));
+SZP.cargar(ID).then(j=>{if(!j.ok)return sinGaleria(j.error||'Esta galería no está disponible.');armar(j.galeria,j.fotos);visor()}).catch(()=>sinGaleria('No se pudo cargar el photobook. Revisa tu conexión.'));
 // Mismo acomodo que crear_photobook.py: grupos de 1 a 3 fotos por página, sin recortes, elegidos para llenar la página
 function armar(g,F){
- const N=F.length,R={},URL_={};F.forEach((f,k)=>{const i=k+1;R[i]=f[2]&&f[3]?f[2]/f[3]:1.5;URL_[i]=API+'/foto/'+ID+'/f/'+f[0]+(f[1]?'-'+f[1]:'')+'.jpg'});
+ const N=F.length,R={},URL_={};F.forEach((f,k)=>{const i=k+1;R[i]=f[2]&&f[3]?f[2]/f[3]:1.5;URL_[i]=API+'/foto/'+ID+'/f/'+f[0]+(f[1]?'-'+f[1]:'')+'.jpg'+SZP.q(ID)});
  const port=g.categoria==='Portafolio',nombre=g.fotografo_nombre||'',titulo=g.titulo;
  document.title='Photobook · '+titulo+' — SIETE.ZERO';document.getElementById('cnt').textContent='Photobook · '+N+' fotos';
  const seq=[];for(let j=1;j<=N;j+=6){const blk=[];for(let i=j;i<Math.min(j+6,N+1);i++)blk.push(i);blk.sort((a,b)=>((R[a]<1)-(R[b]<1))||a-b);seq.push(...blk)}

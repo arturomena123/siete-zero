@@ -46,13 +46,15 @@ footer{padding:30px 4vw;border-top:1px solid var(--line);color:var(--mut)}
 <script>
 // Galerías del fotógrafo: portafolios del sitio (galerias.json) + galerías publicadas desde el panel
 (()=>{const SLUG='julissa-macias',API='https://api.sietecero.com',g=document.getElementById('gal');
+ 
+ const LOCK='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#141311'/><g transform='translate(177 110)'><path d='M9 26V17a14 14 0 0 1 28 0v9' fill='none' stroke='#ff3b1f' stroke-width='6'/><rect x='0' y='26' width='46' height='34' fill='#ff3b1f'/><rect x='20.5' y='35' width='5' height='13' fill='#141311'/></g></svg>");
  const fmt=s=>s?new Date(s+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):'';
  const tarjeta=(href,img,tit,txt)=>{const e=document.createElement('a');e.className='gc';e.href=href;e.innerHTML='<img alt="" loading="lazy"><div><h3></h3><span class="mono"></span></div>';
   e.querySelector('img').src=img;e.querySelector('h3').textContent=tit;e.querySelector('span').textContent=txt;return e};
  const est=fetch('../../galerias.json').then(r=>r.json()).catch(()=>[]),din=fetch(API+'/publico/galerias').then(r=>r.json()).then(j=>j.galerias||[]).catch(()=>[]);
  Promise.all([est,din]).then(([A,B])=>{
   const P=A.filter(x=>x.fotografo===SLUG).map(x=>({o:0,f:'',e:tarjeta('../../'+x.url,'../../'+x.portada,x.titulo,x.fotos+' fotos'+(x.fecha?' · '+x.fecha:''))}));
-  const D=B.filter(x=>x.fotografo===SLUG).map(x=>({o:x.categoria==='Portafolio'?0:1,f:x.fecha||'',e:tarjeta('../../galeria/?g='+x.id,API+'/foto/'+x.id+'/t/'+String(x.portada).replace(/-$/,'')+'.jpg',x.titulo,x.fotos+' fotos'+(x.categoria!=='Portafolio'&&x.fecha?' · '+fmt(x.fecha):''))}));
+  const D=B.filter(x=>x.fotografo===SLUG).map(x=>({o:x.categoria==='Portafolio'?0:1,f:x.fecha||'',e:tarjeta('../../galeria/?g='+x.id,x.privada?LOCK:API+'/foto/'+x.id+'/t/'+String(x.portada).replace(/-$/,'')+'.jpg',x.titulo,(x.privada?'🔒 Privada · ':'')+x.fotos+' fotos'+(x.categoria!=='Portafolio'&&x.fecha?' · '+fmt(x.fecha):''))}));
   const L=P.concat(D).sort((a,b)=>a.o-b.o||b.f.localeCompare(a.f));
   if(!L.length){document.getElementById('emp').style.display='block';return}
   L.forEach(x=>g.appendChild(x.e))})})();

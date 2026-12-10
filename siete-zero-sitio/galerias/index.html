@@ -40,7 +40,7 @@ footer{padding:30px 4vw;border-top:1px solid var(--line);color:var(--mut)}
 <div class="tools">
 <input class="q" id="q" type="search" placeholder="Buscar: equipo, evento, lugar, mes…" aria-label="Buscar galería" autocomplete="off">
 <div class="fl mono" id="cats"></div>
-<div class="fl mono"><select id="fot" aria-label="Fotógrafo"><option value="">Todos los fotógrafos</option></select><span id="cnt" style="color:var(--mut)"></span></div>
+<div class="fl mono"><select id="fot" aria-label="Fotógrafo"><option value="">Todos los fotógrafos</option></select><select id="vis" aria-label="Públicas o privadas" hidden><option value="">Públicas y privadas</option><option value="pub">Solo públicas</option><option value="priv">🔒 Solo privadas</option></select><span id="cnt" style="color:var(--mut)"></span></div>
 </div>
 <div class="gal" id="gal"></div>
 <div class="empty" id="emp" hidden></div>
@@ -49,21 +49,23 @@ footer{padding:30px 4vw;border-top:1px solid var(--line);color:var(--mut)}
 const API='https://api.sietecero.com',$=id=>document.getElementById(id);
 const COL={Deportes:'#ff3b1f',Social:'#4f6bff',Cultural:'#e8c26a',Comercial:'#19c37d',Otro:'#8a8780'};
 const fmtF=s=>s?new Date(s+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):'';
+
+const LOCK='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#141311'/><g transform='translate(177 110)'><path d='M9 26V17a14 14 0 0 1 28 0v9' fill='none' stroke='#ff3b1f' stroke-width='6'/><rect x='0' y='26' width='46' height='34' fill='#ff3b1f'/><rect x='20.5' y='35' width='5' height='13' fill='#141311'/></g></svg>");
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-let L=[],CAT='',ps=new URLSearchParams(location.search);
+let L=[],CAT='',VIS='',ps=new URLSearchParams(location.search);
 fetch(API+'/publico/galerias').then(r=>r.json()).then(j=>{L=(j.galerias||[]).filter(g=>g.categoria!=='Portafolio');
- L.forEach(g=>{const f=new Date((g.fecha||'')+'T12:00');g._t=norm([g.titulo,g.lugar,g.participantes,g.categoria,g.fotografo_nombre,g.descripcion,g.fecha,isNaN(f)?'':f.toLocaleDateString('es-MX',{month:'long',year:'numeric'})].join(' '))});
+ L.forEach(g=>{const f=new Date((g.fecha||'')+'T12:00');g._t=norm([g.privada?'privada':'publica',g.titulo,g.lugar,g.participantes,g.categoria,g.fotografo_nombre,g.descripcion,g.fecha,isNaN(f)?'':f.toLocaleDateString('es-MX',{month:'long',year:'numeric'})].join(' '))});
  const cats=[...new Set(L.map(g=>g.categoria||'Otro'))];$('cats').innerHTML='<button class="on" data-c="">Todas</button>'+cats.map(c=>'<button data-c="'+c+'">'+c+'</button>').join('');
- const fs=[...new Map(L.map(g=>[g.fotografo,g.fotografo_nombre||g.fotografo])).entries()];$('fot').innerHTML+=fs.map(([s,n])=>'<option value="'+s+'">'+n+'</option>').join('');$('fot').hidden=fs.length<2;
+ const fs=[...new Map(L.map(g=>[g.fotografo,g.fotografo_nombre||g.fotografo])).entries()];$('fot').innerHTML+=fs.map(([s,n])=>'<option value="'+s+'">'+n+'</option>').join('');$('fot').hidden=fs.length<2;$('vis').hidden=!L.some(g=>g.privada);
  if(ps.get('q'))$('q').value=ps.get('q');if(ps.get('f'))$('fot').value=ps.get('f');pintar()}).catch(()=>{$('emp').hidden=false;$('emp').textContent='No se pudieron cargar las galerías. Revisa tu conexión e intenta de nuevo.'});
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;CAT=b.dataset.c;[...$('cats').children].forEach(x=>x.classList.toggle('on',x===b));pintar()};
-$('q').oninput=pintar;$('fot').onchange=pintar;
+$('q').oninput=pintar;$('fot').onchange=pintar;$('vis').onchange=pintar;
 function pintar(){const q=norm($('q').value).split(/\s+/).filter(Boolean),f=$('fot').value;
- const R=L.filter(g=>(!CAT||(g.categoria||'Otro')===CAT)&&(!f||g.fotografo===f)&&q.every(w=>g._t.includes(w)));
+ const v=$('vis').value,R=L.filter(g=>(!CAT||(g.categoria||'Otro')===CAT)&&(!f||g.fotografo===f)&&(!v||(v==='priv')===!!g.privada)&&q.every(w=>g._t.includes(w)));
  $('cnt').textContent=L.length?R.length+(R.length===1?' galería':' galerías'):'';
  $('gal').innerHTML='';R.forEach(g=>{const a=document.createElement('a');a.className='gc';a.href='../galeria/?g='+g.id;a.style.setProperty('--c',COL[g.categoria]||COL.Otro);
   a.innerHTML='<img alt="" loading="lazy"><div><em class="mono"></em><h3></h3><span class="mono"></span></div>';
-  a.querySelector('img').src=API+'/foto/'+g.id+'/t/'+String(g.portada).replace(/-$/,'')+'.jpg';a.querySelector('em').textContent=(g.categoria||'Galería')+' · '+g.fotos+' fotos';
+  a.querySelector('img').src=g.privada?LOCK:API+'/foto/'+g.id+'/t/'+String(g.portada).replace(/-$/,'')+'.jpg';a.querySelector('em').textContent=(g.privada?'🔒 Privada · ':'')+(g.categoria||'Galería')+' · '+g.fotos+' fotos';
   a.querySelector('h3').textContent=g.titulo;a.querySelector('span').textContent=[fmtF(g.fecha),g.lugar,g.fotografo_nombre].filter(Boolean).join(' · ');$('gal').appendChild(a)});
  $('emp').hidden=!!R.length;$('emp').textContent=L.length?'No encontramos galerías con esa búsqueda. Prueba con otra palabra.':'Muy pronto publicaremos aquí las galerías de nuestros eventos.'}
 </script>

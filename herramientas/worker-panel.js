@@ -1,4 +1,5 @@
 // SIETE.ZERO — Worker del panel (se instala en "sietecero-mensajes")
+// Versión 4 · Galerías privadas con contraseña (10 dic 2026).
 // Versión 3 · Etapa 2: publicar galerías en el sitio, retirar/reponer, ocultar fotos sueltas, precios y WhatsApp.
 // (Etapa 1: cuentas de fotógrafos, subida de fotos a R2, espacio, y los mensajes de Contacto.)
 //
@@ -29,6 +30,7 @@ const TIENDA_INICIAL = { whatsapp: '', aviso: '', productos: [
   { id: 'hd', n: 'Descarga HD', p: 60, print: false }, { id: 'p10', n: 'Impresión 10×15 cm', p: 35, print: true },
   { id: 'p13', n: 'Impresión 13×18 cm', p: 50, print: true }, { id: 'p20', n: 'Impresión 20×25 cm', p: 90, print: true },
   { id: 'p30', n: 'Impresión 30×40 cm', p: 180, print: true }] };
+const DIAS_PASE = 30, FRENO_CLAVE_MIN = 10; // galerías privadas: días que dura el pase en cada dispositivo; intentos de contraseña por IP y minuto
 const FRENO_FOTOS_MIN = 400, FRENO_ACCESO_MIN = 8, FRENO_MENSAJES_MIN = 3; // por IP y por minuto // cifrado de contraseñas (ajustado al límite de tiempo del plan gratuito)
 
 // ---------- utilidades ----------
@@ -124,6 +126,12 @@ async function init(env) {
   // Etapa 2: columna para ocultar fotos sueltas (se agrega una sola vez)
   try { await env.DB.prepare('SELECT oculta FROM fotos LIMIT 1').first(); }
   catch (e) { try { await env.DB.prepare('ALTER TABLE fotos ADD COLUMN oculta INTEGER NOT NULL DEFAULT 0').run(); } catch (e2) {} }
+  // Galerías privadas: columnas privada, clave (contraseña para clientes) y sin_listar (se agregan una sola vez)
+  try { await env.DB.prepare('SELECT privada, clave, sin_listar FROM galerias LIMIT 1').first(); }
+  catch (e) {
+    for (const q of ['ALTER TABLE galerias ADD COLUMN privada INTEGER NOT NULL DEFAULT 0', 'ALTER TABLE galerias ADD COLUMN clave TEXT', 'ALTER TABLE galerias ADD COLUMN sin_listar INTEGER NOT NULL DEFAULT 0'])
+      try { await env.DB.prepare(q).run(); } catch (e2) {}
+  }
   listo = true;
 }
 const anotar = (env, quien, accion, detalle = '') =>
@@ -191,8 +199,45 @@ function datosGaleria(b, parcial) {
   if (!parcial || 'categoria' in b) d.categoria = CATEGORIAS.includes(b.categoria) ? b.categoria : 'Otro';
   if (!parcial || 'descripcion' in b) d.descripcion = limpiar(b.descripcion, 600);
   if ('portada' in b) d.portada = Number.isInteger(b.portada) ? b.portada : null;
+  if ('privada' in b) d.privada = b.privada ? 1 : 0;
+  if ('clave' in b) d.clave = limpiar(b.clave, 40).replace(/\s+/g, ' ') || null;
+  if ('sin_listar' in b) d.sin_listar = b.sin_listar ? 1 : 0;
   return d;
 }
+
+// ---------- galerías privadas ----------
+// El cliente escribe la contraseña una vez y recibe un "pase" firmado que dura DIAS_PASE días en ese dispositivo.
+// Sin pase válido no se abren ni la galería ni sus fotos. Si se cambia la contraseña, los pases anteriores dejan de servir.
+const normClave = c => String(c || '').trim().toLowerCase().replace(/\s+/g, ' ');
+async function huella(clave) { return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cv:' + normClave(clave)))).slice(0, 12); }
+let llaveHmac = null;
+async function firmar(env, txt) {
+  if (!llaveHmac) llaveHmac = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.PASE_SECRETO || 'sz-pase:' + (env.ADMIN_PASS || '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', llaveHmac, new TextEncoder().encode(txt))).slice(0, 32);
+}
+async function crearPase(env, id, cv) {
+  const e = (Math.floor(Date.now() / 1000) + DIAS_PASE * 86400).toString(36);
+  return e + '.' + await firmar(env, id + '|' + e + '|' + cv);
+}
+async function paseValido(env, id, cv, k) {
+  const m = /^([a-z0-9]{4,10})\.([0-9a-f]{32})$/.exec(k || '');
+  if (!m || parseInt(m[1], 36) * 1000 < Date.now()) return false;
+  return igual(m[2], await firmar(env, id + '|' + m[1] + '|' + cv));
+}
+// Se recuerda 60 s en memoria qué galerías son privadas, para no consultar la base en cada foto
+const privCache = new Map();
+async function privacidad(env, id) {
+  const x = privCache.get(id);
+  if (x && Date.now() - x.t < 60000) return x;
+  await init(env);
+  const g = await env.DB.prepare('SELECT g.privada, g.clave, g.estado, g.titulo, g.fecha, g.categoria, g.lugar, g.fotografo, f.nombre AS fotografo_nombre FROM galerias g LEFT JOIN fotografos f ON f.slug = g.fotografo WHERE g.id = ?').bind(id).first();
+  const r = { t: Date.now(), privada: !!(g && g.privada), publicada: !!(g && g.estado === 'publicada'), cv: g && g.privada ? await huella(g.clave) : '',
+    info: g ? { id, titulo: g.titulo, fecha: g.fecha, categoria: g.categoria, lugar: g.lugar, fotografo: g.fotografo, fotografo_nombre: g.fotografo_nombre, privada: 1 } : null };
+  if (privCache.size > 3000) privCache.clear();
+  privCache.set(id, r);
+  return r;
+}
+async function conPase(env, g) { if (g && g.privada) g.pase = await crearPase(env, g.id, await huella(g.clave)); return g; }
 
 // ---------- precios y contacto (los edita el administrador; se aplican a todas las galerías) ----------
 async function leerTienda(env) {
@@ -228,8 +273,9 @@ async function respuestaPublica(req, ctx, url, hacer) {
   return res;
 }
 const SQL_PUBLICAS = `SELECT g.id, g.titulo, g.fecha, g.lugar, g.participantes, g.categoria, g.descripcion, g.fotografo, f.nombre AS fotografo_nombre, g.permanente, g.publicada,
+  COALESCE(g.privada, 0) AS privada,
   (SELECT COUNT(*) FROM fotos x WHERE x.galeria = g.id AND x.oculta = 0) AS fotos,
-  (SELECT x.n || '-' || COALESCE(x.v, '') FROM fotos x WHERE x.galeria = g.id AND x.oculta = 0 ORDER BY (x.n = g.portada) DESC, x.n LIMIT 1) AS portada
+  CASE WHEN g.privada = 1 THEN NULL ELSE (SELECT x.n || '-' || COALESCE(x.v, '') FROM fotos x WHERE x.galeria = g.id AND x.oculta = 0 ORDER BY (x.n = g.portada) DESC, x.n LIMIT 1) END AS portada
   FROM galerias g LEFT JOIN fotografos f ON f.slug = g.fotografo WHERE g.estado = 'publicada'`;
 
 // ---------- mensajes de Contacto (sin cambios de comportamiento) ----------
@@ -270,7 +316,12 @@ export default {
       const H = { 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff' };
       const cache = typeof caches !== 'undefined' ? caches.default : null;
       const llave = new Request(url.origin + p, { method: 'GET' }); // sin parámetros: nadie puede saltarse el caché
-      if (cache) { const c = await cache.match(llave); if (c) return c; }
+      // Galería privada: sin pase válido la foto no se entrega (se revisa ANTES del caché)
+      const pv = env.DB ? await privacidad(env, m[1]) : null;
+      if (pv && pv.privada && !(await paseValido(env, m[1], pv.cv, url.searchParams.get('k'))))
+        return new Response('Galería privada', { status: 403, headers: { ...H, 'Cache-Control': 'no-store' } });
+      const salida = r => pv && pv.privada ? new Response(r.body, { status: r.status, headers: { ...Object.fromEntries(r.headers), 'Cache-Control': 'private, max-age=86400' } }) : r;
+      if (cache) { const c = await cache.match(llave); if (c) return salida(c); }
       if (!env.FOTOS) return new Response('Falta conectar R2', { status: 500, headers: H });
       if (!(await permitido(env, req, 'foto', FRENO_FOTOS_MIN))) return new Response('Demasiadas solicitudes. Intenta en un minuto.', { status: 429, headers: { ...H, 'Retry-After': '60' } });
       if (env.DB && await lecturasAgotadas(env)) return new Response('Fotos temporalmente no disponibles.', { status: 503, headers: { ...H, 'Retry-After': '3600' } });
@@ -279,7 +330,21 @@ export default {
       if (!o) { const r404 = new Response('No encontrada', { status: 404, headers: { ...H, 'Cache-Control': 'public, max-age=300' } }); if (cache) ctx.waitUntil(cache.put(llave, r404.clone())); return r404; }
       const res = new Response(o.body, { headers: { ...H, 'Content-Type': 'image/jpeg', 'Cache-Control': m[4] ? 'public, max-age=31536000, immutable' : 'public, max-age=86400' } });
       if (cache) ctx.waitUntil(cache.put(llave, res.clone()));
-      return res;
+      return salida(res);
+    }
+
+    // Galería privada: el cliente escribe la contraseña y recibe su pase
+    m = p.match(/^\/publico\/desbloquear\/([a-z0-9-]{3,90})$/);
+    if (m && M === 'POST') {
+      if (!env.DB) return err(req, 500, 'Falta conectar la base de datos DB');
+      if (!(await permitido(env, req, 'clave', FRENO_CLAVE_MIN))) { await pausa(1500); return err(req, 429, 'Demasiados intentos. Espera un minuto y vuelve a intentar.'); }
+      const b = await req.json().catch(() => ({}));
+      await init(env);
+      const g = await env.DB.prepare('SELECT id, privada, clave, estado FROM galerias WHERE id = ?').bind(m[1]).first();
+      if (!g || g.estado !== 'publicada') return err(req, 404, 'Esta galería no está disponible.');
+      if (!g.privada) return json(req, { ok: true, pase: '' });
+      if (!normClave(b.clave) || !(await igual(normClave(b.clave), normClave(g.clave)))) { await pausa(700); return err(req, 401, 'Contraseña incorrecta. Revísala con quien te la compartió.'); }
+      return json(req, { ok: true, pase: await crearPase(env, g.id, await huella(g.clave)), dias: DIAS_PASE });
     }
 
     // Formulario de Contacto (público)
@@ -304,12 +369,19 @@ export default {
       const gid = p === '/publico/galerias' ? null : p.slice('/publico/galeria/'.length);
       if (gid !== null && !/^[a-z0-9-]{3,90}$/.test(gid)) return new Response('{"ok":false}', { status: 404, headers: { 'Access-Control-Allow-Origin': '*' } });
       const cache = typeof caches !== 'undefined' ? caches.default : null;
+      // Galería privada: sin pase válido solo se manda lo necesario para mostrar el candado (se revisa ANTES del caché)
+      if (gid !== null) {
+        const pv = await privacidad(env, gid);
+        if (pv.privada && pv.publicada && !(await paseValido(env, gid, pv.cv, url.searchParams.get('k'))))
+          return new Response(JSON.stringify({ ok: false, privada: true, error: 'Esta galería es privada.', galeria: pv.info }),
+            { status: 401, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
+      }
       if (cache) { const c = await cache.match(new Request(url.origin + p, { method: 'GET' })); if (c) return c; }
       if (!(await permitido(env, req, 'publico', FRENO_PUBLICO_MIN))) return new Response('{"ok":false,"error":"Demasiadas solicitudes. Intenta en un minuto."}', { status: 429, headers: { 'Access-Control-Allow-Origin': '*', 'Retry-After': '60' } });
       return respuestaPublica(req, ctx, url, async () => {
         await init(env);
         if (gid === null) {
-          const r = await env.DB.prepare(SQL_PUBLICAS + ' ORDER BY g.fecha DESC, g.publicada DESC LIMIT 1000').all();
+          const r = await env.DB.prepare(SQL_PUBLICAS + ' AND COALESCE(g.sin_listar, 0) = 0 ORDER BY g.fecha DESC, g.publicada DESC LIMIT 1000').all();
           return [200, { ok: true, galerias: r.results.filter(g => g.fotos > 0) }];
         }
         const g = await env.DB.prepare(SQL_PUBLICAS + ' AND g.id = ?').bind(gid).first();
@@ -469,6 +541,7 @@ export default {
       if (accion === 'publicar') {
         if (g.estado === 'retirada' && !esAdmin) return err(req, 403, 'El administrador retiró esta galería. Pídele que la reponga.');
         if (!g.titulo || !g.fecha) return err(req, 400, 'Faltan el nombre o la fecha del evento.');
+        if (g.privada && normClave(g.clave).length < 4) return err(req, 400, 'La galería es privada: escribe una contraseña de al menos 4 letras o números.');
         const vis = await env.DB.prepare('SELECT COUNT(*) AS n FROM fotos WHERE galeria = ? AND oculta = 0').bind(g.id).first();
         if (!vis || !vis.n) return err(req, 400, 'Sube al menos una foto antes de publicar.');
         const pub = g.publicada || ahora();
@@ -484,7 +557,7 @@ export default {
         await anotar(env, yo.slug, 'retiró galería', g.id);
       }
       purgar(ctx, url, g.id);
-      return json(req, { ok: true, galeria: await env.DB.prepare('SELECT * FROM galerias WHERE id = ?').bind(g.id).first() });
+      return json(req, { ok: true, galeria: await conPase(env, await env.DB.prepare('SELECT * FROM galerias WHERE id = ?').bind(g.id).first()) });
     }
 
     // Ocultar o mostrar una foto suelta (reversible; la foto no se borra)
@@ -510,6 +583,7 @@ export default {
       const r = todas
         ? await env.DB.prepare('SELECT g.*, f.nombre AS fotografo_nombre, (SELECT v FROM fotos x WHERE x.galeria = g.id AND x.n = COALESCE(g.portada, 1)) AS portada_v FROM galerias g LEFT JOIN fotografos f ON f.slug = g.fotografo ORDER BY g.creada DESC').all()
         : await env.DB.prepare('SELECT g.*, f.nombre AS fotografo_nombre, (SELECT v FROM fotos x WHERE x.galeria = g.id AND x.n = COALESCE(g.portada, 1)) AS portada_v FROM galerias g LEFT JOIN fotografos f ON f.slug = g.fotografo WHERE g.fotografo = ? ORDER BY g.creada DESC').bind(yo.slug).all();
+      for (const g of r.results) await conPase(env, g);
       return json(req, { ok: true, galerias: r.results });
     }
     if (p === '/galerias' && M === 'POST') {
@@ -517,6 +591,7 @@ export default {
       const d = datosGaleria(b, false);
       if (d.titulo.length < 3) return err(req, 400, 'Escribe el nombre del evento.');
       if (!d.fecha) return err(req, 400, 'Elige la fecha del evento.');
+      if (d.privada && normClave(d.clave).length < 4) return err(req, 400, 'Para una galería privada escribe una contraseña de al menos 4 letras o números.');
       let dueno = yo.slug;
       if (esAdmin && b.fotografo) {
         const f = await env.DB.prepare('SELECT slug FROM fotografos WHERE slug = ? AND activo = 1').bind(slug(b.fotografo)).first();
@@ -524,8 +599,9 @@ export default {
         dueno = f.slug;
       }
       const id = `${d.fecha}-${slug(d.titulo).slice(0, 50)}-${aleatorio(2)}`;
-      await env.DB.prepare(`INSERT INTO galerias (id, fotografo, titulo, fecha, lugar, participantes, categoria, descripcion, estado, permanente, creada, subida_por)
-        VALUES (?,?,?,?,?,?,?,?,'borrador',?,?,?)`).bind(id, dueno, d.titulo, d.fecha, d.lugar, d.participantes, d.categoria, d.descripcion, d.categoria === 'Portafolio' ? 1 : 0, ahora(), yo.slug).run();
+      await env.DB.prepare(`INSERT INTO galerias (id, fotografo, titulo, fecha, lugar, participantes, categoria, descripcion, estado, permanente, creada, subida_por, privada, clave, sin_listar)
+        VALUES (?,?,?,?,?,?,?,?,'borrador',?,?,?,?,?,?)`).bind(id, dueno, d.titulo, d.fecha, d.lugar, d.participantes, d.categoria, d.descripcion, d.categoria === 'Portafolio' ? 1 : 0, ahora(), yo.slug,
+        d.privada || 0, d.clave || null, d.privada ? d.sin_listar || 0 : 0).run();
       await anotar(env, yo.slug, 'creó galería', id);
       return json(req, { ok: true, id });
     }
@@ -536,18 +612,25 @@ export default {
       if (!g) return err(req, 404, e);
       if (M === 'GET') {
         const f = await env.DB.prepare('SELECT n, ancho, alto, nombre, bytes_f, bytes_t, v, oculta FROM fotos WHERE galeria = ? ORDER BY n').bind(g.id).all();
-        return json(req, { ok: true, galeria: g, fotos: f.results });
+        return json(req, { ok: true, galeria: await conPase(env, g), fotos: f.results });
       }
       if (M === 'PATCH') {
         const d = datosGaleria(await req.json().catch(() => ({})), true);
         if ('titulo' in d && d.titulo.length < 3) return err(req, 400, 'Escribe el nombre del evento.');
+        const privada = 'privada' in d ? d.privada : g.privada, clave = 'clave' in d ? d.clave : g.clave;
+        if (privada && normClave(clave).length < 4) return err(req, 400, 'Para una galería privada escribe una contraseña de al menos 4 letras o números.');
+        if ('privada' in d && !d.privada) d.sin_listar = 0;
         const k = Object.keys(d);
         if (!k.length) return json(req, { ok: true });
         if ('categoria' in d) { k.push('permanente'); d.permanente = d.categoria === 'Portafolio' ? 1 : 0; }
         if ('permanente' in d && g.publicada) { k.push('vence'); d.vence = d.permanente ? null : sumarMeses(g.publicada, 12); }
         await env.DB.prepare(`UPDATE galerias SET ${k.map(x => x + ' = ?').join(', ')} WHERE id = ?`).bind(...k.map(x => d[x]), g.id).run();
+        privCache.delete(g.id);
+        if (!!privada !== !!g.privada) await anotar(env, yo.slug, privada ? 'hizo privada' : 'hizo pública', g.id);
+        else if (privada && normClave(clave) !== normClave(g.clave)) await anotar(env, yo.slug, 'cambió contraseña de galería', g.id);
         if (g.estado === 'publicada') purgar(ctx, url, g.id);
-        return json(req, { ok: true });
+        const nueva = await env.DB.prepare('SELECT * FROM galerias WHERE id = ?').bind(g.id).first();
+        return json(req, { ok: true, galeria: await conPase(env, nueva) });
       }
       if (M === 'DELETE') {
         if (!esAdmin && g.estado !== 'borrador') return err(req, 403, 'Solo puedes borrar galerías que aún no publicas. Para retirarla, pide ayuda al administrador.');
