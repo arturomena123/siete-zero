@@ -141,7 +141,9 @@ const calc=()=>SZPrecio.calcular(T,sel,P.length,TODAS);
 // Lista de precios a la vista, sin letra chica
 function guia(){const pk=SZPrecio.paquetes(T),tp=SZPrecio.todas(T),ex=SZPrecio.extra(T),h=[];
  if(pk.length||tp)h.push('<span class="mono">Foto digital HD</span>'+pk.map(x=>'<b>'+(x.n===1?'1 foto':x.n+' fotos')+'</b> '+money(x.p)).join(' · ')+(tp?(pk.length?' · ':'')+'<b>Todas las de esta galería ('+P.length+')</b> '+money(tp):''));
- if(Object.keys(PRODS).length)h.push('<span class="mono" style="margin-top:8px">Impresiones</span>'+Object.values(PRODS).map(x=>'<b>'+esc(x.n.replace(/^Impresión\s*/i,''))+'</b> '+money(x.p)+(ex?' · con su digital '+money(x.p+ex):'')).join('<br>'));
+ const corto=x=>esc(x.n.replace(/^Impresión\s*/i,''));
+ if(Object.keys(PRODS).length)h.push('<span class="mono" style="margin-top:8px">Impresiones</span>'+Object.values(PRODS).map(x=>'<b>'+corto(x)+'</b> '+money(x.p)).join(' · '));
+ if(ex&&Object.keys(PRODS).length)h.push('<span class="mono" style="margin-top:8px">Impresión + foto digital HD</span>'+Object.values(PRODS).map(x=>'<b>'+corto(x)+'</b> '+money(x.p+ex)).join(' · '));
  h.push('<span class="mono" style="margin-top:8px">El pedido aplica solo el mejor precio.</span>');$('guia').innerHTML=h.join('')}
 const keys=()=>Object.keys(sel).map(Number).sort((a,b)=>a-b);
 const idx=n=>P.findIndex(f=>f[0]===n);
@@ -176,25 +178,25 @@ $('lb').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;i
 $('all').onchange=e=>{if(!e.target.value)return;Object.values(sel).forEach(s=>{s.prod=e.target.value});lastProd=e.target.value;save();paint();drawer();e.target.value=''};
 // Resumen del cobro (lo calcula precios.js) + texto del pedido para WhatsApp
 function summary(){const c=calc(),ex=SZPrecio.extra(T),k=keys(),R=[],cobro=[];
- c.lineas.forEach(l=>{R.push('<div class="l"><span>'+esc(l.txt)+(l.todas?'<button id="qt">Quitar</button>':'')+'</span><span>'+money(l.monto)+'</span></div>');cobro.push('• '+l.txt+': '+money(l.monto))});
- k.forEach(n=>{const s=sel[n],X=PRODS[s.prod];if(!X)return;const t=X.n+(s.qty>1?' ×'+s.qty:'')+' (foto '+pad(n)+')';R.push('<div class="l"><span>'+esc(t)+'</span><span>'+money(X.p*s.qty)+'</span></div>');cobro.push('• '+t+': '+money(X.p*s.qty))});
+ c.lineas.forEach(l=>{const t=l.txt+(l.tipo==='imp'?' (foto '+pad(l.foto)+')':''),m=(l.monto<0?'−':'')+money(Math.abs(l.monto));
+  R.push('<div class="l"'+(l.tipo==='desc'?' style="color:#4fc3a1"':'')+'><span>'+esc(t)+(l.tipo==='todas'?'<button id="qt">Quitar</button>':'')+'</span><span>'+m+'</span></div>');cobro.push('• '+t+': '+m)});
  $('res').innerHTML=R.join('');const qt=$('qt');if(qt)qt.onclick=()=>{TODAS=false;save();paint();drawer()};
  $('tot').textContent=money(c.total);$('aho').hidden=!c.ahorro;$('ahoN').textContent=money(c.ahorro);
  const g=c.sugerencia,S=$('sug');S.hidden=!g;
  if(g){const ah=g.ahorro?'y ahorras '+money(g.ahorro):'por el mismo precio';
-  if(g.tipo==='mas')S.innerHTML='💡 Elige '+(g.faltan===1?'1 foto más':g.faltan+' fotos más')+' como digital y pagas <b>'+money(g.precio)+'</b> en vez de '+money(c.digital)+' por tus digitales. Te llevas más fotos y ahorras '+money(g.ahorro)+'.<br><button class="btn" id="sgb">Elegir otra foto</button>';
-  else if(g.tipo==='todas')S.innerHTML='💡 Llévate <b>las '+g.fotos+' fotos</b> de esta galería en digital por <b>'+money(g.precio)+'</b> '+ah+'.<br><button class="btn" id="sgb">Cambiar a todas las fotos</button>';
-  else S.innerHTML='💡 Con las fotos que elegiste pagas <b>'+money(g.precio)+'</b> por tus digitales en vez de '+money(SZPrecio.todas(T))+'.<br><button class="btn" id="sgb">Cobrar solo mis fotos</button>';
+  if(g.tipo==='mas')S.innerHTML='💡 Por <b>'+money(g.precio)+'</b> te llevas <b>'+g.fotos+' fotos digitales HD</b> (hoy pagas '+money(c.digital)+' por '+g.ahora+'). Elige '+(g.faltan===1?'1 más':g.faltan+' más')+'.<br><button class="btn" id="sgb">Elegir otra foto</button>';
+  else if(g.tipo==='todas')S.innerHTML='💡 Por <b>'+money(g.precio)+'</b> te llevas <b>las '+g.fotos+' fotos digitales HD</b> de esta galería'+(g.ahorro?' y ahorras '+money(g.ahorro):'')+'.<br><button class="btn" id="sgb">Cambiar a todas las fotos</button>';
+  else S.innerHTML='💡 Con las fotos que elegiste pagas <b>'+money(g.precio)+'</b> en vez de '+money(SZPrecio.todas(T))+'.<br><button class="btn" id="sgb">Cobrar solo mis fotos</button>';
   $('sgb').onclick=()=>{if(g.tipo==='mas'){lastProd='hd';$('dr').classList.remove('on');szToast('Toca ✓ en '+(g.faltan===1?'otra foto':g.faltan+' fotos más')+': se agregan como foto digital.')}else{TODAS=g.tipo==='todas';save();paint();drawer()}}}
  const nm=$('nm').value.trim();
- const fotos=k.map(n=>{const s=sel[n];return '• Foto '+pad(n)+': '+(s.prod==='hd'?'Digital HD':PRODS[s.prod].n+(s.qty>1?' ×'+s.qty:'')+(s.dig&&(ex||c.todas)?' + su foto digital':''))});
+ const fotos=k.map(n=>{const s=sel[n];return '• Foto '+pad(n)+': '+(s.prod==='hd'?'Foto digital HD':PRODS[s.prod].n+(s.qty>1?' ×'+s.qty:'')+(s.dig&&(ex||c.todas)?' + foto digital HD':''))});
  const txt='Pedido · '+TITLE+'\n'+location.origin+location.pathname+'?g='+ID+'\n'+(nm?'Nombre: '+nm+'\n':'')+'\nFotos elegidas:\n'+fotos.join('\n')+'\n\nCobro:\n'+cobro.join('\n')+'\nTotal: '+money(c.total)+' MXN'+(c.ahorro?' (ahorro de '+money(c.ahorro)+')':'');
  $('ord').value=txt;
  const w=$('wa');w.href=WA?'https://wa.me/'+WA+'?text='+encodeURIComponent(txt):'#';w.style.opacity=WA?1:.4}
 function drawer(){const L=$('rows'),ex=SZPrecio.extra(T);L.innerHTML='';
  keys().forEach(n=>{const s=sel[n],X=PRODS[s.prod],r=document.createElement('div');r.className='row';
-  const dig=X?(TODAS&&SZPrecio.todas(T)?'<div class="inc">✓ Foto digital incluida en "todas las fotos"</div>':ex?'<label class="dg"><input type="checkbox"'+(s.dig?' checked':'')+'> Agregar la foto digital +'+money(ex)+'</label>':''):'';
-  r.innerHTML='<img alt=""><div><span class="mono">Foto '+pad(n)+'</span><select>'+Object.values(OPTS).map(p=>'<option value="'+p.id+'"'+(p.id===s.prod?' selected':'')+'>'+esc(p.n)+(p.id==='hd'?'':' — '+money(p.p))+'</option>').join('')+'</select>'+(X?'<div class="q"><button aria-label="Menos">−</button><span>'+s.qty+'</span><button aria-label="Más">+</button></div>':'')+dig+'</div><div class="pr"><b>'+(X?money(X.p*s.qty):TODAS&&SZPrecio.todas(T)?'Incluida':'Digital')+'</b><br><button class="mono">Quitar</button></div>';
+  const dig=X?(TODAS&&SZPrecio.todas(T)?'<div class="inc">✓ Foto digital HD incluida en "todas las fotos"</div>':ex?'<label class="dg"><input type="checkbox"'+(s.dig?' checked':'')+'> Agregar la foto digital HD +'+money(ex)+'</label>':''):'';
+  r.innerHTML='<img alt=""><div><span class="mono">Foto '+pad(n)+'</span><select>'+Object.values(OPTS).map(p=>'<option value="'+p.id+'"'+(p.id===s.prod?' selected':'')+'>'+esc(p.n)+(p.id==='hd'?'':' — '+money(p.p))+'</option>').join('')+'</select>'+(X?'<div class="q"><button aria-label="Menos">−</button><span>'+s.qty+'</span><button aria-label="Más">+</button></div>':'')+dig+'</div><div class="pr"><b>'+(X?money(X.p*s.qty+(s.dig&&ex&&!(TODAS&&SZPrecio.todas(T))?ex:0)):TODAS&&SZPrecio.todas(T)?'Incluida':'Digital HD')+'</b><br><button class="mono">Quitar</button></div>';
   r.querySelector('img').src=U('t',P[idx(n)]);
   r.querySelector('select').onchange=e=>{s.prod=e.target.value;lastProd=s.prod;save();paint();drawer()};
   const b=r.querySelectorAll('.q button');

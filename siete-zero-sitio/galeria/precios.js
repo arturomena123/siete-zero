@@ -57,36 +57,36 @@
     return mejor;
   }
 
-  function lineasDigital(combo, sueltasExtra, A) {
-    const L = [];
-    Object.keys(combo).map(Number).sort((a, b) => b - a).forEach(n => {
-      const c = combo[n];
-      L.push({ txt: n === 1 ? (c === 1 ? '1 foto digital HD' : c + ' fotos digitales HD sueltas') : 'Paquete de ' + n + ' fotos digitales' + (c > 1 ? ' ×' + c : ''), cant: c, n, monto: null });
-    });
-    if (sueltasExtra) L.push({ txt: 'Digital de tu impresión' + (sueltasExtra > 1 ? ' ×' + sueltasExtra : ''), cant: sueltasExtra, n: 0, monto: A * sueltasExtra });
-    return L;
-  }
-
   // sel: { numeroDeFoto: { prod:'hd'|idImpresion, qty, dig } }   N: fotos de la galería   modoTodas: el cliente eligió "todas"
+  // Devuelve líneas sencillas (sin "3 + 1"): una línea de fotos digitales HD, una por impresión (con su digital al precio completo)
+  // y, si juntar digitales sale más barato, una línea "Descuento por paquete".
   function calcular(T, sel, N, modoTodas) {
     const imp = {}; ((T && T.productos) || []).forEach(x => { imp[x.id] = x; });
     const A = extraP(T), TP = todasP(T), u = unidad(T);
-    let s = 0, q = 0, impresiones = 0;
     const fotos = Object.keys(sel || {}).map(Number).sort((a, b) => a - b);
+    const todas = !!(modoTodas && TP && fotos.length);
+    let s = 0, q = 0, impresiones = 0;
+    const lineas = [];
     fotos.forEach(n => {
       const x = sel[n];
-      if (x.prod === 'hd') s++;
-      else if (imp[x.prod]) { impresiones += imp[x.prod].p * Math.max(1, ent(x.qty)); if (x.dig && (A || (modoTodas && TP))) q++; }
+      if (x.prod === 'hd') { s++; return; }
+      const P = imp[x.prod]; if (!P) return;
+      const cant = Math.max(1, ent(x.qty)), conDig = !!x.dig && (todas || !!A);
+      if (conDig) q++;
+      impresiones += P.p * cant;
+      lineas.push({ tipo: 'imp', foto: n, txt: P.n + (cant > 1 ? ' ×' + cant : '') + (conDig ? ' + foto digital HD' + (todas ? ' (incluida)' : '') : ''), monto: P.p * cant + (conDig && !todas ? A : 0) });
     });
-    const todas = !!(modoTodas && TP && fotos.length);
     const mejor = digitales(T, s, q);
-    let lineas = [], digital;
-    if (todas) { digital = TP; lineas.push({ txt: 'Todas las fotos digitales de la galería (' + N + ')', monto: TP, todas: true }); }
-    else {
+    let digital;
+    if (todas) {
+      digital = TP;
+      lineas.unshift({ tipo: 'todas', txt: 'Todas las fotos digitales HD de la galería (' + N + ')', monto: TP });
+    } else {
       digital = s + q ? mejor.cost : 0;
-      const L = lineasDigital(mejor.combo, mejor.sueltasExtra, A), pk = paquetes(T);
-      L.forEach(l => { if (l.monto === null) { const x = pk.find(y => y.n === l.n); l.monto = x.p * l.cant; } });
-      lineas = L;
+      const soloDig = s ? porPaquetes(T, s).cost : 0;
+      if (s) lineas.unshift({ tipo: 'dig', txt: s === 1 ? 'Foto digital HD (1)' : 'Fotos digitales HD (' + s + ')', monto: soloDig });
+      const desc = soloDig + q * A - mejor.cost;
+      if (desc > 0 && desc < Infinity) lineas.push({ tipo: 'desc', txt: 'Descuento por paquete', monto: -desc });
     }
     const base = s * u + q * (A || u) + impresiones;
     const total = digital + impresiones;
@@ -104,7 +104,7 @@
     const pk = paquetes(T), maxN = pk.length ? pk[pk.length - 1].n : 0;
     for (let j = 1; j <= Math.min(maxN, libres); j++) {
       const c = digitales(T, s + j, q).cost;
-      if (c < mejor.cost && (!mas || c < mas.precio)) mas = { tipo: 'mas', faltan: j, precio: c, ahorro: mejor.cost - c };
+      if (c < mejor.cost && (!mas || c < mas.precio)) mas = { tipo: 'mas', faltan: j, fotos: d + j, ahora: d, precio: c, ahorro: mejor.cost - c };
     }
     if (TP && d > 0 && TP <= mejor.cost && N > 0 && (!mas || TP <= mas.precio)) r.sugerencia = { tipo: 'todas', precio: TP, ahorro: mejor.cost - TP, fotos: N };
     else if (mas && d > 0) r.sugerencia = mas;

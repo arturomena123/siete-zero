@@ -64,7 +64,7 @@ table.t th{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);max-width:90vw;background:var(--fg);color:#0a0a0a;padding:11px 16px;font-weight:800;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;z-index:30}#toast.on{opacity:1}
 [hidden]{display:none!important}
 .pt{width:100%;border-collapse:collapse}.pt td{padding:6px 6px 6px 0;vertical-align:middle}.pt input.i{padding:9px 10px;font-size:15px}
-.pt .chk{white-space:nowrap}.pv{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.pv td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}.pv td:last-child{text-align:right;white-space:nowrap}.ayuda{text-transform:none;letter-spacing:0;line-height:1.6;color:var(--mut);margin-top:6px}.pub{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.pub p{flex:1 1 280px;line-height:1.55;color:#dcd8cf}
+.pt .chk{white-space:nowrap}.pv{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.pv td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}.pv td:nth-child(2),.pv td:nth-child(3){text-align:right;white-space:nowrap}.ayuda{text-transform:none;letter-spacing:0;line-height:1.6;color:var(--mut);margin-top:6px}.pub{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.pub p{flex:1 1 280px;line-height:1.55;color:#dcd8cf}
 .enlace{display:block;margin-top:10px;word-break:break-all;color:var(--ok)}
 </style></head><body>
 <header><b>SIETE.ZERO</b><span class="mono" id="quien">Panel</span><span id="hdr" hidden style="display:inline-flex;gap:8px"><a class="tb sm" href="/" target="_blank" rel="noopener">Ver sitio ↗</a><button class="tb sm" id="salir">Salir</button></span></header>
@@ -172,7 +172,7 @@ table.t th{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em
 <label class="f mono" for="dtodas">Todas las fotos de la galería ($) — 0 para no ofrecerlo</label><input class="i" id="dtodas" type="number" min="0" step="1" style="max-width:200px">
 <p class="mono ayuda">Es por galería (no por evento): si varios fotógrafos cubren el mismo evento, cada galería cuenta aparte.</p>
 <label class="f mono" for="dextra">Foto digital junto a una impresión (+$) — 0 para no ofrecerlo</label><input class="i" id="dextra" type="number" min="0" step="1" style="max-width:200px">
-<p class="mono ayuda" style="margin-top:14px">Así se cobra la foto digital (en una galería de 40 fotos):</p>
+<p class="mono ayuda" style="margin-top:14px">Ejemplos de lo que paga el cliente (en una galería de 40 fotos). Solo es una calculadora: no cambia nada.</p>
 <table class="pv"><tbody id="dprev"></tbody></table>
 <h2 style="font-size:18px;margin-top:22px">Impresiones</h2>
 <table class="pt"><tbody id="ptab"></tbody></table>
@@ -363,11 +363,14 @@ $('dadd').onclick=()=>{const u=DIG.paquetes.length?Math.max(...DIG.paquetes.map(
 $('dtodas').oninput=()=>{DIG.todas=+$('dtodas').value||0;prevDig()};$('dextra').oninput=()=>{DIG.extra=+$('dextra').value||0;prevDig()};
 // Vista previa: cuánto paga el cliente según cuántas fotos digitales elige
 function prevDig(){if(!window.SZPrecio)return;const T={digital:DIG,productos:PRODS},N=40,f=[];
+ const fila=(a,b,c,d)=>'<tr><td>'+a+'</td><td><b>'+b+'</b></td><td style="color:#4fc3a1">'+c+'</td><td class="mono" style="text-transform:none;letter-spacing:0;text-align:left">'+d+'</td></tr>';
+ f.push('<tr class="mono"><td>Fotos</td><td>Paga</td><td>Ahorra</td><td style="text-align:left">Aviso</td></tr>');
  for(const k of [1,2,3,4,5,6,7,8,10]){const sel={};for(let i=1;i<=k;i++)sel[i]={prod:'hd',qty:1};const c=SZPrecio.calcular(T,sel,N,false);if(!c.valido)continue;
-  const g=c.sugerencia,nota=g?(g.tipo==='todas'?'le sugiere "todas" por '+money(g.precio):g.tipo==='mas'?'le sugiere '+g.faltan+' más por '+money(g.precio):''):'';
-  f.push('<tr><td>'+k+(k===1?' foto':' fotos')+'</td><td class="mono" style="text-transform:none;letter-spacing:0">'+esc(c.lineas.map(l=>l.txt).join(' + '))+(nota?' · '+nota:'')+'</td><td><b>'+money(c.total)+'</b>'+(c.ahorro?' <span style="color:#4fc3a1">−'+money(c.ahorro)+'</span>':'')+'</td></tr>')}
- const ex=+DIG.extra||0;if(ex&&PRODS[0])f.push('<tr><td>Impresión + digital</td><td class="mono" style="text-transform:none;letter-spacing:0">'+esc(PRODS[0].n)+' '+money(PRODS[0].p)+' + '+money(ex)+'</td><td><b>'+money((+PRODS[0].p||0)+ex)+'</b></td></tr>');
- $('dprev').innerHTML=f.join('')||'<tr><td>Sin paquetes: no se vende la foto digital.</td></tr>'}
+  const g=c.sugerencia,nota=g?(g.tipo==='todas'?'Le conviene "todas" por '+money(g.precio):g.tipo==='mas'?'Con '+g.faltan+' más paga '+money(g.precio):''):'';
+  f.push(fila(k,money(c.total),c.ahorro?money(c.ahorro):'',nota))}
+ const ex=+DIG.extra||0;if(ex)PRODS.filter(p=>p.n).forEach(p=>f.push(fila(esc(p.n)+' + foto digital HD',money((+p.p||0)+ex),'','')));
+ if(+DIG.todas)f.push(fila('Todas las de la galería',money(+DIG.todas),'',''));
+$('dprev').innerHTML=f.join('')||'<tr><td>Sin paquetes: no se vende la foto digital.</td></tr>'}
 $('ptab').onchange=$('ptab').oninput;
 $('ptab').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;PRODS.splice(+b.dataset.q,1);pintarProds()};
 $('padd').onclick=()=>{PRODS.push({id:'',n:'Impresión ',p:0,print:true});pintarProds();$('ptab').lastChild.querySelector('input').focus()};

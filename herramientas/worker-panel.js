@@ -1,5 +1,5 @@
 // SIETE.ZERO — Worker del panel (se instala en "sietecero-mensajes")
-// Versión 4 · Galerías privadas con contraseña (10 dic 2026) + precios por paquetes de foto digital (11 dic 2026).
+// Versión 4.1 · Galerías privadas (10 dic 2026) + precios por paquetes de foto digital (11 dic) + contraseñas reforzadas (12 dic 2026).
 // Versión 3 · Etapa 2: publicar galerías en el sitio, retirar/reponer, ocultar fotos sueltas, precios y WhatsApp.
 // (Etapa 1: cuentas de fotógrafos, subida de fotos a R2, espacio, y los mensajes de Contacto.)
 //
@@ -24,7 +24,7 @@ const ORIGENES = ['https://sietecero.com', 'https://www.sietecero.com'];
 const MOTIVOS = ['Cotización', 'Galería o fotos', 'Colaboración', 'Otro'];
 const CATEGORIAS = ['Deportes', 'Social', 'Cultural', 'Comercial', 'Portafolio', 'Otro'];
 const MAX_FOTOS = 400, MAX_BYTES_FOTO = 6e6, DIAS_SESION = 30;
-const ITER = 10000;
+const ITER = 10000, ITER_V2 = 100000; // contraseñas: las nuevas usan 100,000 vueltas (plan Workers Paid); las viejas se mejoran solas al entrar
 const FRENO_PUBLICO_MIN = 150, CACHE_PUBLICO_S = 60; // páginas públicas: por IP y por minuto; segundos de caché
 // Impresiones (productos) + foto digital HD por paquetes. todas = todas las fotos de ESA galería (0 = no se ofrece);
 // extra = digital agregada a una impresión (0 = no se ofrece). El cálculo del mejor precio lo hace galeria/precios.js.
@@ -66,9 +66,12 @@ async function igual(a, b) {
   for (let i = 0; i < u.length; i++) d |= u[i] ^ v[i];
   return d === 0;
 }
+// La sal guarda la versión: 'v2:<sal>' = 100,000 vueltas; sin prefijo = 10,000 (cuentas creadas antes del 12 dic 2026)
+const salNueva = () => 'v2:' + aleatorio(16);
 async function hashClave(clave, sal) {
+  const v2 = String(sal).startsWith('v2:');
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(sal), iterations: ITER }, k, 256);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(v2 ? sal.slice(3) : sal), iterations: v2 ? ITER_V2 : ITER }, k, 256);
   return hex(bits);
 }
 
@@ -174,6 +177,11 @@ async function login(req, env) {
   if (f && f.activo) {
     if (f.rol === 'admin') ok = !!env.ADMIN_PASS && await igual(clave, env.ADMIN_PASS);
     else if (f.hash && f.sal) ok = await igual(await hashClave(clave, f.sal), f.hash);
+  }
+  // Contraseña guardada con el cifrado viejo: se vuelve a guardar con el reforzado (el fotógrafo no nota nada)
+  if (ok && f.rol !== 'admin' && !String(f.sal).startsWith('v2:')) {
+    const sal = salNueva();
+    await env.DB.prepare('UPDATE fotografos SET hash = ?, sal = ? WHERE slug = ?').bind(await hashClave(clave, sal), sal, f.slug).run();
   }
   if (!ok) { await pausa(900); return err(req, 401, 'Usuario o contraseña incorrectos.'); }
   const token = aleatorio(32), expira = new Date(Date.now() + DIAS_SESION * 864e5).toISOString();
@@ -491,7 +499,7 @@ export default {
         await env.DB.prepare("INSERT INTO fotografos (slug, nombre, rol, activo, creado) VALUES (?, ?, 'fotografo', 1, ?)").bind(s, nombre, ahora()).run();
       }
       if (clave) {
-        const sal = aleatorio(16);
+        const sal = salNueva();
         await env.DB.batch([
           env.DB.prepare('UPDATE fotografos SET hash = ?, sal = ? WHERE slug = ?').bind(await hashClave(clave, sal), sal, s),
           env.DB.prepare('DELETE FROM sesiones WHERE slug = ?').bind(s),
