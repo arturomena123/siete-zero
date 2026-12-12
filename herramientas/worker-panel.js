@@ -1,5 +1,5 @@
 // SIETE.ZERO — Worker del panel (se instala en "sietecero-mensajes")
-// Versión 4 · Galerías privadas con contraseña (10 dic 2026).
+// Versión 4 · Galerías privadas con contraseña (10 dic 2026) + precios por paquetes de foto digital (11 dic 2026).
 // Versión 3 · Etapa 2: publicar galerías en el sitio, retirar/reponer, ocultar fotos sueltas, precios y WhatsApp.
 // (Etapa 1: cuentas de fotógrafos, subida de fotos a R2, espacio, y los mensajes de Contacto.)
 //
@@ -26,10 +26,12 @@ const CATEGORIAS = ['Deportes', 'Social', 'Cultural', 'Comercial', 'Portafolio',
 const MAX_FOTOS = 400, MAX_BYTES_FOTO = 6e6, DIAS_SESION = 30;
 const ITER = 10000;
 const FRENO_PUBLICO_MIN = 150, CACHE_PUBLICO_S = 60; // páginas públicas: por IP y por minuto; segundos de caché
-const TIENDA_INICIAL = { whatsapp: '', aviso: '', productos: [
-  { id: 'hd', n: 'Descarga HD', p: 60, print: false }, { id: 'p10', n: 'Impresión 10×15 cm', p: 35, print: true },
-  { id: 'p13', n: 'Impresión 13×18 cm', p: 50, print: true }, { id: 'p20', n: 'Impresión 20×25 cm', p: 90, print: true },
-  { id: 'p30', n: 'Impresión 30×40 cm', p: 180, print: true }] };
+// Impresiones (productos) + foto digital HD por paquetes. todas = todas las fotos de ESA galería (0 = no se ofrece);
+// extra = digital agregada a una impresión (0 = no se ofrece). El cálculo del mejor precio lo hace galeria/precios.js.
+const DIGITAL_INICIAL = { paquetes: [{ n: 1, p: 120 }, { n: 3, p: 300 }, { n: 5, p: 400 }], todas: 600, extra: 100 };
+const TIENDA_INICIAL = { whatsapp: '', aviso: '', digital: DIGITAL_INICIAL, productos: [
+  { id: 'p10', n: 'Impresión 10×15 cm', p: 50, print: true }, { id: 'p20', n: 'Impresión 20×25 cm', p: 100, print: true },
+  { id: 'p30', n: 'Impresión 30×40 cm', p: 300, print: true }] };
 const DIAS_PASE = 30, FRENO_CLAVE_MIN = 10; // galerías privadas: días que dura el pase en cada dispositivo; intentos de contraseña por IP y minuto
 const FRENO_FOTOS_MIN = 400, FRENO_ACCESO_MIN = 8, FRENO_MENSAJES_MIN = 3; // por IP y por minuto // cifrado de contraseñas (ajustado al límite de tiempo del plan gratuito)
 
@@ -242,16 +244,29 @@ async function conPase(env, g) { if (g && g.privada) g.pase = await crearPase(en
 // ---------- precios y contacto (los edita el administrador; se aplican a todas las galerías) ----------
 async function leerTienda(env) {
   const r = await env.DB.prepare("SELECT valor FROM config WHERE clave = 'tienda'").first();
-  try { return r ? { ...TIENDA_INICIAL, ...JSON.parse(r.valor) } : TIENDA_INICIAL; } catch (e) { return TIENDA_INICIAL; }
+  let t = TIENDA_INICIAL;
+  try { if (r) t = { ...TIENDA_INICIAL, ...JSON.parse(r.valor) }; } catch (e) {}
+  // Precios guardados antes del 11 dic: la "Descarga HD" suelta se reemplaza por los paquetes de foto digital
+  if (!t.digital) t = { ...t, digital: DIGITAL_INICIAL };
+  return { ...t, productos: (t.productos || []).filter(x => x.print !== false).map(x => ({ ...x, print: true })) };
+}
+const entero = v => Math.max(0, Math.min(100000, Math.round(Number(v) || 0)));
+function limpiarDigital(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const vistos = new Set();
+  const paquetes = (Array.isArray(d.paquetes) ? d.paquetes : []).slice(0, 8)
+    .map(x => ({ n: Math.min(MAX_FOTOS, entero(x && x.n)), p: entero(x && x.p) }))
+    .filter(x => x.n > 0 && !vistos.has(x.n) && vistos.add(x.n)).sort((a, b) => a.n - b.n);
+  return { paquetes, todas: entero(d.todas), extra: entero(d.extra) };
 }
 function limpiarTienda(b) {
   const wa = String(b.whatsapp || '').replace(/\D/g, '');
   const whatsapp = wa.length === 10 ? '52' + wa : wa.length >= 11 && wa.length <= 15 ? wa : '';
   const productos = (Array.isArray(b.productos) ? b.productos : []).slice(0, 12).map((x, i) => ({
-    id: slug(x.id || x.n).slice(0, 20) || 'p' + i, n: limpiar(x.n, 60), p: Math.max(0, Math.min(100000, Math.round(Number(x.p) || 0))), print: !!x.print,
+    id: slug(x.id || x.n).slice(0, 20) || 'p' + i, n: limpiar(x.n, 60), p: entero(x.p), print: true,
   })).filter(x => x.n);
-  const ids = new Set(); productos.forEach(x => { while (ids.has(x.id)) x.id += '-2'; ids.add(x.id); });
-  return { whatsapp, aviso: limpiar(b.aviso, 300), productos };
+  const ids = new Set(['hd']); productos.forEach(x => { while (ids.has(x.id)) x.id += '-2'; ids.add(x.id); }); // 'hd' = foto digital
+  return { whatsapp, aviso: limpiar(b.aviso, 300), productos, digital: limpiarDigital(b.digital) };
 }
 
 // ---------- publicar ----------
@@ -522,7 +537,7 @@ export default {
     if (p === '/config' && M === 'PUT') {
       if (!esAdmin) return err(req, 403, 'Solo el administrador puede hacer esto.');
       const t = limpiarTienda(await req.json().catch(() => ({})));
-      if (!t.productos.length) return err(req, 400, 'Deja al menos un producto con nombre.');
+      if (!t.productos.length && !t.digital.paquetes.length && !t.digital.todas) return err(req, 400, 'Deja al menos una impresión o un paquete de foto digital.');
       await env.DB.prepare("INSERT INTO config (clave, valor) VALUES ('tienda', ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor").bind(JSON.stringify(t)).run();
       await anotar(env, yo.slug, 'cambió precios y contacto');
       if (typeof caches !== 'undefined') { // los precios van dentro de cada galería: se renuevan solas en 60 s

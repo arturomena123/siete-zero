@@ -64,7 +64,7 @@ table.t th{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);max-width:90vw;background:var(--fg);color:#0a0a0a;padding:11px 16px;font-weight:800;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;z-index:30}#toast.on{opacity:1}
 [hidden]{display:none!important}
 .pt{width:100%;border-collapse:collapse}.pt td{padding:6px 6px 6px 0;vertical-align:middle}.pt input.i{padding:9px 10px;font-size:15px}
-.pt .chk{white-space:nowrap}.pub{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.pub p{flex:1 1 280px;line-height:1.55;color:#dcd8cf}
+.pt .chk{white-space:nowrap}.pv{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.pv td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}.pv td:last-child{text-align:right;white-space:nowrap}.ayuda{text-transform:none;letter-spacing:0;line-height:1.6;color:var(--mut);margin-top:6px}.pub{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.pub p{flex:1 1 280px;line-height:1.55;color:#dcd8cf}
 .enlace{display:block;margin-top:10px;word-break:break-all;color:var(--ok)}
 </style></head><body>
 <header><b>SIETE.ZERO</b><span class="mono" id="quien">Panel</span><span id="hdr" hidden style="display:inline-flex;gap:8px"><a class="tb sm" href="/" target="_blank" rel="noopener">Ver sitio ↗</a><button class="tb sm" id="salir">Salir</button></span></header>
@@ -165,12 +165,21 @@ table.t th{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em
 <form id="pf" class="box" style="margin-top:16px">
 <label class="f mono" for="pwa">WhatsApp para recibir pedidos (10 dígitos)</label><input class="i" id="pwa" inputmode="tel" maxlength="20" placeholder="Ej. 444 123 4567">
 <p class="mono" id="pwam" style="margin-top:8px;text-transform:none;letter-spacing:0"></p>
-<h2 style="font-size:18px">Productos</h2>
+<h2 style="font-size:18px;margin-top:22px">Foto digital HD</h2>
+<p class="mono ayuda">Paquetes por cantidad de fotos. El pedido del cliente arma solo la combinación más barata.</p>
+<table class="pt"><tbody id="dtab"></tbody></table>
+<div class="acts"><button class="tb sm" type="button" id="dadd">+ Agregar paquete</button></div>
+<label class="f mono" for="dtodas">Todas las fotos de la galería ($) — 0 para no ofrecerlo</label><input class="i" id="dtodas" type="number" min="0" step="1" style="max-width:200px">
+<p class="mono ayuda">Es por galería (no por evento): si varios fotógrafos cubren el mismo evento, cada galería cuenta aparte.</p>
+<label class="f mono" for="dextra">Foto digital junto a una impresión (+$) — 0 para no ofrecerlo</label><input class="i" id="dextra" type="number" min="0" step="1" style="max-width:200px">
+<p class="mono ayuda" style="margin-top:14px">Así se cobra la foto digital (en una galería de 40 fotos):</p>
+<table class="pv"><tbody id="dprev"></tbody></table>
+<h2 style="font-size:18px;margin-top:22px">Impresiones</h2>
 <table class="pt"><tbody id="ptab"></tbody></table>
-<div class="acts"><button class="tb sm" type="button" id="padd">+ Agregar producto</button></div>
+<div class="acts"><button class="tb sm" type="button" id="padd">+ Agregar impresión</button></div>
 <label class="f mono" for="pav">Texto debajo del pedido (opcional)</label><textarea class="i" id="pav" maxlength="300" placeholder="Después de enviar tu pedido te mandaremos las instrucciones de pago…"></textarea>
 <div class="acts"><button class="tb p" type="submit">Guardar precios y contacto</button><span class="mono" id="pmsg2"></span></div>
-<p class="mono" style="margin-top:12px;line-height:1.6">"Impresión" = el precio se multiplica por la cantidad de copias. Si no marcas impresión (como la descarga HD), se cobra una vez por foto.</p>
+<p class="mono ayuda" style="margin-top:12px">El precio de cada impresión se multiplica por la cantidad de copias.</p>
 </form>
 </section>
 </main>
@@ -185,6 +194,7 @@ table.t th{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em
 <div class="acts"><button class="tb p" id="rok" disabled>Continuar</button></div></div></div>
 <div id="toast"></div>
 
+<script src="/galeria/precios.js"></script>
 <script>
 const API='https://api.sietecero.com';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -340,15 +350,30 @@ async function cargarEspacio(){try{const j=await api('/espacio');const pct=j.usa
 
 // ---------- precios y contacto ----------
 let PRODS=[];
-async function cargarPrecios(){try{const j=await api('/config');const t=j.tienda;$('pwa').value=t.whatsapp?(t.whatsapp.startsWith('52')&&t.whatsapp.length===12?t.whatsapp.slice(2):t.whatsapp):'';$('pav').value=t.aviso||'';PRODS=t.productos.map(x=>({...x}));pintarProds();waMsg()}catch(e){if(e.message!=='401')toast(e.message)}}
-function pintarProds(){$('ptab').innerHTML=PRODS.map((p,i)=>'<tr data-i="'+i+'"><td style="width:60%"><input class="i" data-k="n" value="'+esc(p.n)+'" maxlength="60" placeholder="Nombre del producto"></td><td style="width:22%"><input class="i" data-k="p" type="number" min="0" step="1" value="'+p.p+'" aria-label="Precio en pesos"></td><td class="chk mono"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-k="print"'+(p.print?' checked':'')+'> Impresión</label></td><td><button class="tb sm dz" type="button" data-q="'+i+'" title="Quitar">✕</button></td></tr>').join('')}
-$('ptab').oninput=e=>{const r=e.target.closest('tr'),k=e.target.dataset.k;if(!r||!k)return;const p=PRODS[+r.dataset.i];p[k]=k==='print'?e.target.checked:k==='p'?+e.target.value:e.target.value};
+async function cargarPrecios(){try{const j=await api('/config');const t=j.tienda;$('pwa').value=t.whatsapp?(t.whatsapp.startsWith('52')&&t.whatsapp.length===12?t.whatsapp.slice(2):t.whatsapp):'';$('pav').value=t.aviso||'';PRODS=t.productos.map(x=>({...x}));DIG=JSON.parse(JSON.stringify(t.digital||{paquetes:[],todas:0,extra:0}));pintarProds();pintarDig();waMsg()}catch(e){if(e.message!=='401')toast(e.message)}}
+function pintarProds(){$('ptab').innerHTML=PRODS.map((p,i)=>'<tr data-i="'+i+'"><td style="width:62%"><input class="i" data-k="n" value="'+esc(p.n)+'" maxlength="60" placeholder="Ej. Impresión 20×25 cm"></td><td style="width:26%"><input class="i" data-k="p" type="number" min="0" step="1" value="'+p.p+'" aria-label="Precio en pesos"></td><td><button class="tb sm dz" type="button" data-q="'+i+'" title="Quitar">✕</button></td></tr>').join('');prevDig()}
+$('ptab').oninput=e=>{const r=e.target.closest('tr'),k=e.target.dataset.k;if(!r||!k)return;const p=PRODS[+r.dataset.i];p[k]=k==='p'?+e.target.value:e.target.value;p.print=true;prevDig()};
+// Foto digital HD: paquetes, todas las fotos de la galería y la digital junto a una impresión
+let DIG={paquetes:[],todas:0,extra:0};
+const money=n=>'$'+Number(n||0).toLocaleString('es-MX');
+function pintarDig(){$('dtab').innerHTML=DIG.paquetes.map((x,i)=>'<tr data-i="'+i+'"><td style="width:44%"><input class="i" data-k="n" type="number" min="1" max="400" step="1" value="'+x.n+'" aria-label="Número de fotos"></td><td class="mono" style="width:1%">fotos</td><td style="width:44%"><input class="i" data-k="p" type="number" min="0" step="1" value="'+x.p+'" aria-label="Precio en pesos"></td><td><button class="tb sm dz" type="button" data-q="'+i+'" title="Quitar">✕</button></td></tr>').join('');$('dtodas').value=DIG.todas||0;$('dextra').value=DIG.extra||0;prevDig()}
+$('dtab').oninput=e=>{const r=e.target.closest('tr'),k=e.target.dataset.k;if(!r||!k)return;DIG.paquetes[+r.dataset.i][k]=+e.target.value;prevDig()};
+$('dtab').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;DIG.paquetes.splice(+b.dataset.q,1);pintarDig()};
+$('dadd').onclick=()=>{const u=DIG.paquetes.length?Math.max(...DIG.paquetes.map(x=>+x.n||0))+1:1;DIG.paquetes.push({n:u,p:0});pintarDig();$('dtab').lastChild.querySelector('[data-k="p"]').focus()};
+$('dtodas').oninput=()=>{DIG.todas=+$('dtodas').value||0;prevDig()};$('dextra').oninput=()=>{DIG.extra=+$('dextra').value||0;prevDig()};
+// Vista previa: cuánto paga el cliente según cuántas fotos digitales elige
+function prevDig(){if(!window.SZPrecio)return;const T={digital:DIG,productos:PRODS},N=40,f=[];
+ for(const k of [1,2,3,4,5,6,7,8,10]){const sel={};for(let i=1;i<=k;i++)sel[i]={prod:'hd',qty:1};const c=SZPrecio.calcular(T,sel,N,false);if(!c.valido)continue;
+  const g=c.sugerencia,nota=g?(g.tipo==='todas'?'le sugiere "todas" por '+money(g.precio):g.tipo==='mas'?'le sugiere '+g.faltan+' más por '+money(g.precio):''):'';
+  f.push('<tr><td>'+k+(k===1?' foto':' fotos')+'</td><td class="mono" style="text-transform:none;letter-spacing:0">'+esc(c.lineas.map(l=>l.txt).join(' + '))+(nota?' · '+nota:'')+'</td><td><b>'+money(c.total)+'</b>'+(c.ahorro?' <span style="color:#4fc3a1">−'+money(c.ahorro)+'</span>':'')+'</td></tr>')}
+ const ex=+DIG.extra||0;if(ex&&PRODS[0])f.push('<tr><td>Impresión + digital</td><td class="mono" style="text-transform:none;letter-spacing:0">'+esc(PRODS[0].n)+' '+money(PRODS[0].p)+' + '+money(ex)+'</td><td><b>'+money((+PRODS[0].p||0)+ex)+'</b></td></tr>');
+ $('dprev').innerHTML=f.join('')||'<tr><td>Sin paquetes: no se vende la foto digital.</td></tr>'}
 $('ptab').onchange=$('ptab').oninput;
 $('ptab').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;PRODS.splice(+b.dataset.q,1);pintarProds()};
-$('padd').onclick=()=>{PRODS.push({id:'',n:'',p:0,print:true});pintarProds();$('ptab').lastChild.querySelector('input').focus()};
+$('padd').onclick=()=>{PRODS.push({id:'',n:'Impresión ',p:0,print:true});pintarProds();$('ptab').lastChild.querySelector('input').focus()};
 function waMsg(){const n=$('pwa').value.replace(/\D/g,'');$('pwam').textContent=!n?'Sin WhatsApp: el cliente podrá copiar su pedido, pero el botón de WhatsApp no funcionará.':n.length===10||(n.length>=11&&n.length<=15)?'✓ Los pedidos llegarán a wa.me/'+(n.length===10?'52'+n:n):'Revisa el número: deben ser 10 dígitos.'}
 $('pwa').oninput=waMsg;
-$('pf').onsubmit=async e=>{e.preventDefault();$('pmsg2').textContent='Guardando…';try{const j=await api('/config',{method:'PUT',body:{whatsapp:$('pwa').value,aviso:$('pav').value.trim(),productos:PRODS}});PRODS=j.tienda.productos;pintarProds();$('pmsg2').textContent='Guardado ✓';toast('Precios y contacto guardados')}catch(err){$('pmsg2').textContent=err.message}};
+$('pf').onsubmit=async e=>{e.preventDefault();$('pmsg2').textContent='Guardando…';try{const j=await api('/config',{method:'PUT',body:{whatsapp:$('pwa').value,aviso:$('pav').value.trim(),productos:PRODS,digital:DIG}});PRODS=j.tienda.productos;DIG=j.tienda.digital;pintarProds();pintarDig();$('pmsg2').textContent='Guardado ✓';toast('Precios y contacto guardados')}catch(err){$('pmsg2').textContent=err.message}};
 
 // ---------- inicio ----------
 (async()=>{TOK=store.get();if(!TOK)return;try{const j=await api('/yo');arrancar(j.yo)}catch(e){}})();
